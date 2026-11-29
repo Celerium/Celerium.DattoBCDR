@@ -1,122 +1,246 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: BCDR
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAsset.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAsset.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRAsset
 ---
 
 # Get-DattoBCDRAsset
 
 ## SYNOPSIS
-Get Datto BCDR assets (agents and shares) for a given device
+
+Get assets (agents and shares) for a given device / Get an asset(s)(agent or share) for a specific volume on a device
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRAsset -SerialNumber <String> [-Page <Int32>] [-PerPage <Int32>] [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-DattoBCDRAsset [-SerialNumber] <string> [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw]
 ```
 
+### ById
+
+```
+Get-DattoBCDRAsset [-SerialNumber] <string> [-VolumeName] <string> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - Get-DattoBCDRVolume
+
 ## DESCRIPTION
-The Get-DattoBCDRAsset cmdlet gets Datto BCDR assets
-(agents and shares) for a given device
+
+Parameter set [ List ] - The Get-DattoBCDRAsset cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber}/asset endpoint (Get assets (agents and shares) for a given device)
+
+If your API key is restricted to an organization, the device must belong to it.
+
+Parameter set [ ById ] - The Get-DattoBCDRAsset cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber}/asset/{volumeName} endpoint (Get an asset(s)(agent or share) for a specific volume on a device)
+
+If your API key is restricted to an organization, the device must belong to it.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoBCDRAsset -SerialNumber "12345678"
+Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1'
 ```
 
-Gets the Datto BCDR with the defined SerialNumber and
-returns any agents or shares
+Returns the result of the /v1/bcdr/device/{serialNumber}/asset endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoBCDRAsset -SerialNumber "12345678" -Page 2 -PageSize 10
+Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1' -Page 2 -PerPage 10
 ```
 
-Gets the Datto BCDR with the defined SerialNumber and returns
-the first 10 agents or shares from the 2nd Page of results
+Returns the second page of 10 items from the /v1/bcdr/device/{serialNumber}/asset endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1' -AllResults
+```
+
+Returns every item from the /v1/bcdr/device/{serialNumber}/asset endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1' -VolumeName 'C'
+```
+
+Returns the result of the /v1/bcdr/device/{serialNumber}/asset/{volumeName} endpoint
 
 ## PARAMETERS
 
-### -SerialNumber
-BCDR serial number to return data for
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PerPage is not defined 500 items are requested with each page
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Page
-Page number to return
+
+Defines the page number to return
+
+Default value: 1
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PerPage
-Amount of items to return with each Page
+
+Defines the number of items to return with each page
+
+Default value: 25
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PerPage to limit the number of
-sequential requests to the API
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -SerialNumber
+
+Device's serial number
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -VolumeName
+
+Name of the protected volume.
+(The content of the 'volume' field when calling '/v1/bcdr/device/{serialNumber}/asset')
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+Endpoint : GET /v1/bcdr/device/{serialNumber}/asset
+Endpoint : GET /v1/bcdr/device/{serialNumber}/asset/{volumeName}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAsset.html](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAsset.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAsset.html)

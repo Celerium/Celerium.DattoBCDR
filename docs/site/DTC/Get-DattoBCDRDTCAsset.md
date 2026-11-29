@@ -1,194 +1,247 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: DTC
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCAsset.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCAsset.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRDTCAsset
 ---
 
 # Get-DattoBCDRDTCAsset
 
 ## SYNOPSIS
-Get details for direct-to-cloud assets
+
+Get details for direct-to-cloud assets / Get further details for a specific direct-to-cloud asset
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-DattoBCDRDTCAsset [-ClientID <Int32>] [-AssetsOnly] [-Page <Int32>] [-PerPage <Int32>] [-AllResults]
- [<CommonParameters>]
+### List (Default)
+
+```
+Get-DattoBCDRDTCAsset [-ClientId <long>] [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw]
 ```
 
-### IndexByUUID
-```powershell
-Get-DattoBCDRDTCAsset -ClientID <Int32> -AssetUUID <String> [<CommonParameters>]
+### ById
+
+```
+Get-DattoBCDRDTCAsset [-ClientId] <long> [-AssetUuid] <string> [-Raw]
 ```
 
-### IndexByAsset
-```powershell
-Get-DattoBCDRDTCAsset -ClientID <Int32> [-Page <Int32>] [-PerPage <Int32>] [-AllResults] [<CommonParameters>]
-```
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-DattoBCDRDTCAsset cmdlet get details for
-direct-to-cloud assets
+
+Parameter set [ List ] - The Get-DattoBCDRDTCAsset cmdlet invokes the GET method of the /v1/dtc/assets endpoint (Get details for direct-to-cloud assets)
+
+Results are filtered if your API key is restricted to an organization.
+
+Parameter set [ ById ] - The Get-DattoBCDRDTCAsset cmdlet invokes the GET method of the /v1/dtc/{clientId}/assets/{assetUuid} endpoint (Get further details for a specific direct-to-cloud asset)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-DattoBCDRDTCAsset
 ```
 
-Gets details for direct-to-cloud assets
+Returns the result of the /v1/dtc/assets endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoBCDRDTCAsset -ClientID 123456 -AssetsOnly
+Get-DattoBCDRDTCAsset -Page 2 -PerPage 10
 ```
 
-Filters results for direct-to-cloud assets for a specific client
+Returns the second page of 10 items from the /v1/dtc/assets endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoBCDRDTCAsset -ClientID 123456
+Get-DattoBCDRDTCAsset -AllResults
 ```
 
-Gets details for direct-to-cloud assets for a specific client
+Returns every item from the /v1/dtc/assets endpoint by requesting every page of the results
 
 ### EXAMPLE 4
+
 ```powershell
-Get-DattoBCDRDTCAsset -ClientID 12345 -AssetUUID "123e4567-e89b-12d3-a456-426614174000"
+Get-DattoBCDRDTCAsset -ClientId 12345 -AssetUuid '00000000-0000-0000-0000-000000000000'
 ```
 
-Gets details for a specific direct-to-cloud asset
+Returns the result of the /v1/dtc/{clientId}/assets/{assetUuid} endpoint
 
 ## PARAMETERS
 
-### -ClientID
-ClientID for the direct-to-cloud assets
+### -AllResults
 
-Can be found in the organizationId
+Returns all items from the endpoint by requesting every page of the results
+
+When PerPage is not defined 500 items are requested with each page
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-```yaml
-Type: Int32
-Parameter Sets: IndexByUUID, IndexByAsset
-Aliases:
+### -AssetUuid
 
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+The UUID of the asset
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AssetUUID
-AssetUUID for the direct-to-cloud assets
+### -ClientId
+
+The ID of the client to filter by
 
 ```yaml
-Type: String
-Parameter Sets: IndexByUUID
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
-
-### -AssetsOnly
-When defined with ClientID this filters the results returned
-from the /dtc/assets endpoint
-
-When not defined with ClientID assets are returned from the
-/dtc/{clientId}/assets endpoint
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Page
-Page number to return
+
+Defines the page number to return
+
+Default value: 1
 
 ```yaml
-Type: Int32
-Parameter Sets: Index, IndexByAsset
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PerPage
-Amount of items to return with each Page
+
+Defines the number of items to return with each page
+
+Default value: 25
 
 ```yaml
-Type: Int32
-Parameter Sets: Index, IndexByAsset
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PerPage to limit the number of
-sequential requests to the API
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index, IndexByAsset
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+Endpoint : GET /v1/dtc/assets
+Endpoint : GET /v1/dtc/{clientId}/assets/{assetUuid}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCAsset.html](https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCAsset.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCAsset.html)

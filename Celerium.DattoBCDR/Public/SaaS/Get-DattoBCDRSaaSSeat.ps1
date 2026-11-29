@@ -1,49 +1,56 @@
 function Get-DattoBCDRSaaSSeat {
 <#
     .SYNOPSIS
-        Get Datto SaaS protection seats for a given customer
+        Get SaaS Protection seats data for the given customer
 
     .DESCRIPTION
-        The Get-DattoBCDRSeat cmdlet gets Datto SaaS protection seats
-        for a given customer
+        The Get-DattoBCDRSaaSSeat cmdlet invokes the GET method of the /v1/saas/{saasCustomerId}/seats endpoint (Get SaaS Protection seats data for the given customer)
+
+        If your API key is restricted to an organization, the SaaS Protection customer must belong to it.
 
     .PARAMETER SaasCustomerId
-        Defines the id of the Datto SaaS organization
+        The ID of the SaaS Protection customer
 
     .PARAMETER SeatType
-        Type of seat to return
+        Type of a seat or comma-separate list of seat types to filter for in the query
 
         Allowed values:
         'User', 'Site', 'TeamSite', 'SharedMailbox', 'Team', 'SharedDrive'
 
-    .EXAMPLE
-        Get-DattoBCDRSeat -SaasCustomerId "123456"
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
-        Gets the Datto SaaS protection seats from the define customer id
+    .EXAMPLE
+        Get-DattoBCDRSaaSSeat -SaasCustomerId 12345
+
+        Returns the result of the /v1/saas/{saasCustomerId}/seats endpoint
 
     .NOTES
-        N\A
+        Endpoint : GET /v1/saas/{saasCustomerId}/seats
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSSeat.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Index')]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Id')]
         [ValidateNotNullOrEmpty()]
-        [int]$SaasCustomerId,
+        [int64]$SaasCustomerId,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateSet( 'User', 'SharedMailbox', 'SharedDrive', 'Site', 'TeamSite', 'Team', IgnoreCase = $False)]
-        [string]$SeatType
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('User', 'Site', 'TeamSite', 'SharedMailbox', 'Team', 'SharedDrive')]
+        [string[]]$SeatType,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -51,24 +58,22 @@ function Get-DattoBCDRSaaSSeat {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/saas/$SaasCustomerId/seats"
+        $ResourceUri = "/v1/saas/$([System.Uri]::EscapeDataString($SaasCustomerId))/seats"
+        $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'SaasCustomerId'
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($SeatType) { $UriParameters['seatType'] = $SeatType }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri -UriFilter $UriParameters
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 
     end {}
+
 }

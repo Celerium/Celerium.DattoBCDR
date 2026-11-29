@@ -1,20 +1,16 @@
 # How to contribute to this module
 
-> Please note: As a loose rule any pull requests for general code cleanup will generally be merged when a new version is released. I have a limited number of hours per week to review and test pull requests. I will do my best to test pull requests within a reasonable time frame, but no guarantees can be made.
-
 ## **Did you find a bug?**
 
 * **Ensure the bug was not already reported** by searching on GitHub under [Issues](https://github.com/Celerium/Celerium.DattoBCDR/issues).
 
-* If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/Celerium/Celerium.DattoBCDR/issues/new/choose).
-  * Be sure to include a **title and clear description**, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring.
+* If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/Celerium/Celerium.DattoBCDR/issues/new). Be sure to include a **title and clear description**, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring.
 
 ## **Did you write a patch that fixes a bug?**
 
-* [ ] Submit a pull request to the **main** branch
-* [ ] Ensure the pull request description clearly describes the problem and solution.
+* Open a new GitHub pull request (PR) with the patch.
 
-If the feature is accepted and I have time to test, the pull request will be approved.
+* Ensure the PR description clearly describes the problem and solution. Include the relevant issue number if applicable.
 
 ## **Do you intend to add a new feature or change an existing one?**
 
@@ -22,12 +18,7 @@ If the feature is accepted and I have time to test, the pull request will be app
 
 * Create a branch and start working on your new feature, following feedback from the community.
 
-* Once the new feature is ready,
-
-  * [ ] Update any documentation if needed
-  * [ ] Submit a pulling request to the **main** branch
-
-If the feature is accepted and I have time to test, the pull request will be approved.
+* Once the new feature is ready, submit a pull request. If the feature is accepted and has passed all CI testing, the pull request will be approved.
 
 Thanks! :heart:
 
