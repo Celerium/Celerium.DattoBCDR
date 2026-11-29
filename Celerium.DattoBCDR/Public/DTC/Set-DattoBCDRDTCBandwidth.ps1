@@ -1,59 +1,64 @@
 function Set-DattoBCDRDTCBandwidth {
 <#
     .SYNOPSIS
-        Updates the bandwidth settings for a single direct-to-cloud agent
+        Update the bandwidth settings for a single direct-to-cloud agent
 
     .DESCRIPTION
-        The Set-DattoBCDRDTCBandwidth cmdlet updates the bandwidth
-        settings for a single direct-to-cloud agent
+        The Set-DattoBCDRDTCBandwidth cmdlet invokes the PUT method of the /v1/dtc/agent/{agentUuid}/bandwidth endpoint (Update the bandwidth settings for a single direct-to-cloud agent)
 
-    .PARAMETER AgentUUID
-        UUID
+        This is a write function. It changes data in Datto. Use -WhatIf to see the request without sending it
 
-    .PARAMETER PauseWhileMetered
-        Pause the agent while on a metered connection
+    .PARAMETER AgentUuid
+        The UUID of the agent
 
     .PARAMETER MaximumBandwidthInBits
-        Maximum bandwidth in bits for the agent
+        The maximum bandwidth the agent can use in bits per second, $null removes the limit
 
     .PARAMETER MaximumThrottledBandwidthInBits
-        Maximum throttled bandwidth in bits for the agent
+        The maximum bandwidth the agent can use while it is throttled in bits per second, $null removes the limit
+
+    .PARAMETER PauseWhileMetered
+        Whether the backups of the agent are paused while the agent uses a metered connection
+
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
-        Set-DattoBCDRDTCBandwidth -AgentUUID "123e4567-e89b-12d3-a456-426614174000" -maximumBandwidthInBits 1000000 -MaximumThrottledBandwidthInBits 500000
+        Set-DattoBCDRDTCBandwidth -AgentUuid '00000000-0000-0000-0000-000000000000' -WhatIf
 
-        Updates the bandwidth settings for the defined single direct-to-cloud agent
+        Shows the PUT request to the /v1/dtc/agent/{agentUuid}/bandwidth endpoint without sending it
 
     .NOTES
-        N/A
+        Endpoint : PUT /v1/dtc/agent/{agentUuid}/bandwidth
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Set-DattoBCDRDTCBandwidth.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Set', SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
+        [Alias('Id')]
         [ValidateNotNullOrEmpty()]
-        [string]$AgentUUID,
+        [string]$AgentUuid,
 
-        [Parameter(Mandatory = $false, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
-        [switch]$PauseWhileMetered,
+        [Parameter(Mandatory = $false)]
+        [System.Nullable[int64]]$MaximumBandwidthInBits,
 
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
-        [ValidateRange(1, [int64]::MaxValue)]
-        [int64]$MaximumBandwidthInBits,
+        [Parameter(Mandatory = $false)]
+        [System.Nullable[int64]]$MaximumThrottledBandwidthInBits,
 
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
-        [ValidateRange(1, [int64]::MaxValue)]
-        [int64]$MaximumThrottledBandwidthInBits
+        [Parameter(Mandatory = $false)]
+        [bool]$PauseWhileMetered,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -61,22 +66,31 @@ function Set-DattoBCDRDTCBandwidth {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/dtc/agent/$AgentUUID/bandwidth"
+        $HasData = $false
+        $RequestData = @{}
 
-        $Data = @{
-            pauseWhileMetered               = $PauseWhileMetered
-            maximumBandwidthInBits          = $MaximumBandwidthInBits
-            maximumThrottledBandwidthInBits = $MaximumThrottledBandwidthInBits
+        $ResourceUri = "/v1/dtc/agent/$([System.Uri]::EscapeDataString($AgentUuid))/bandwidth"
+        $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'AgentUuid', 'MaximumBandwidthInBits', 'MaximumThrottledBandwidthInBits', 'PauseWhileMetered'
+        if ($PSBoundParameters.ContainsKey('MaximumBandwidthInBits')) { $HasData = $true; $RequestData['maximumBandwidthInBits'] = $MaximumBandwidthInBits }
+        if ($PSBoundParameters.ContainsKey('MaximumThrottledBandwidthInBits')) { $HasData = $true; $RequestData['maximumThrottledBandwidthInBits'] = $MaximumThrottledBandwidthInBits }
+        if ($PSBoundParameters.ContainsKey('PauseWhileMetered')) { $HasData = $true; $RequestData['pauseWhileMetered'] = $PauseWhileMetered }
+
+        $InvokeParams = @{
+            Method      = 'PUT'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess("AgentUUID: [ $AgentUUID ]", "Update Bandwidth Settings")) {
-            Invoke-DattoBCDRRequest -Method PUT -ResourceUri $ResourceUri -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PUT)")) {
+            return Invoke-DattoBCDRRequest @InvokeParams
         }
 
     }
 
     end {}
+
 }

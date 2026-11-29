@@ -1,31 +1,38 @@
 function Get-DattoBCDRSaaSDomain {
 <#
     .SYNOPSIS
-        Get Datto SaaS protection data about what
-        domains are being protected
+        Get SaaS Protection data about what domains are being protected
 
     .DESCRIPTION
-        The Get-DattoBCDRDomain cmdlet gets SaaS protection data
-        about what domains are being protected
+        The Get-DattoBCDRSaaSDomain cmdlet invokes the GET method of the /v1/saas/domains endpoint (Get SaaS Protection data about what domains are being protected)
+
+        Results are filtered if your API key is restricted to an organization.
+
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoBCDRDomain
+        Get-DattoBCDRSaaSDomain
 
-        Gets SaaS protection data about what domains are being protected
+        Returns the result of the /v1/saas/domains endpoint
 
     .NOTES
-        N\A
+        Endpoint : GET /v1/saas/domains
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSDomain.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param ()
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
+    )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -33,9 +40,19 @@ function Get-DattoBCDRSaaSDomain {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/saas/domains"
+        $ResourceUri = "/v1/saas/domains"
+        $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters
 
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri -UriFilter $UriParameters
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 

@@ -1,198 +1,260 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: SaaS
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Set-DattoBCDRSaaSBulkSeatChange.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Set-DattoBCDRSaaSBulkSeatChange.html
 parent: PUT
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Set-DattoBCDRSaaSBulkSeatChange
 ---
 
 # Set-DattoBCDRSaaSBulkSeatChange
 
 ## SYNOPSIS
-Sets Datto SaaS Protection bulk seat changes
+
+Bulk seats assignment
 
 ## SYNTAX
 
-```powershell
-Set-DattoBCDRSaaSBulkSeatChange -SaasCustomerId <Int32> -ExternalSubscriptionId <String> -SeatType <String>
- -ActionType <String> -RemoteId <String[]> [-WhatIf] [-Confirm] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Set-DattoBCDRSaaSBulkSeatChange [-SaasCustomerId] <long> [-ExternalSubscriptionId] <string>
+ -ActionType <string> -Ids <string[]> -SeatType <string> [-Raw] [-WhatIf] [-Confirm]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Set-DattoBCDRBulkSeatChange cmdlet is used to bulk set SaaS
-Protection seat changes
+
+The Set-DattoBCDRSaaSBulkSeatChange cmdlet invokes the PUT method of the /v1/saas/{saasCustomerId}/{externalSubscriptionId}/bulkSeatChange endpoint (Bulk seats assignment)
+
+If your API key is restricted to an organization, the SaaS Protection customer must belong to it.
+
+This is a write function.
+It changes data in Datto.
+Use -WhatIf to see the request without sending it
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Set-DattoBCDRBulkSeatChange -SaasCustomerId "123456" -ExternalSubscriptionId 'Classic:Office365:654321' -SeatType "User" -ActionType License -RemoteId "ab23-bdf234-1234-asdf"
+Set-DattoBCDRSaaSBulkSeatChange -SaasCustomerId 12345 -ExternalSubscriptionId '1234567890' -ActionType 'License' -Ids '1234567890' -SeatType 'User' -WhatIf
 ```
 
-Sets the Datto SaaS protection seats from the defined Office365 customer ID
-
-### EXAMPLE 2
-```powershell
-Set-DattoBCDRBulkSeatChange -SaasCustomerId "123456" -ExternalSubscriptionId 'Classic:GoogleApps:654321' -SeatType "SharedDrive" -ActionType Pause -RemoteId "ab23-bdf234-1234-asdf"
-```
-
-Sets the Datto SaaS protection seats from the defined Google customer ID
+Shows the PUT request to the /v1/saas/{saasCustomerId}/{externalSubscriptionId}/bulkSeatChange endpoint without sending it
 
 ## PARAMETERS
 
-### -SaasCustomerId
-ID of the Datto SaaS organization
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
-### -ExternalSubscriptionId
-Defines the external Subscription ID used to set SaaS bulk seat changes
-
-The ExternalSubscriptionId can be found by referencing
-the data returned from Get-DattoBCDRApplication
-
-Example:
-    'Classic:Office365:654321'
-    'Classic:GoogleApps:654321'
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
-### -SeatType
-Defines the seat type to backup
-
-This is a case-sensitive value
-
-Seat Types can be found by referencing the data returned from Get-DattoBCDRSeat
-
-Example:
-    Office365: 'User', 'SharedMailbox', 'Site', 'TeamSite', 'Team'
-    Google:    'User', 'SharedDrive'
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
 ### -ActionType
-Defines what action to take against the seat
 
-This is a case-sensitive value
-
-Active (License):           The seat exists in the organization and is actively backed up, meaning the seat is protected
-Paused (Pause):             The seat exists in the organization; backups were enabled but are currently paused
-Unprotected (Unlicense):    The seat exists in the organization but backups are not enabled
+The action to apply to the seats
 
 Allowed values:
-    'License', 'Pause', 'Unlicense'
+'License', 'Unlicense', 'Pause'
 
 ```yaml
-Type: String
-Parameter Sets: (All)
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
 Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
-### -RemoteId
-Defines the comma separated target IDs to change
-
-Remote IDs can be found by referencing the data returned from Get-DattoApplication
-
-Example:
-    ab23-bdf234-1234-asdf
-
-```yaml
-Type: String[]
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByPropertyName, ByValue)
-Accept wildcard characters: False
-```
-
-### -WhatIf
-Shows what would happen if the cmdlet runs.
-The cmdlet is not run.
-
-```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: wi
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+- action_type
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Confirm
+
 Prompts you for confirmation before running the cmdlet.
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases: cf
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+### -ExternalSubscriptionId
+
+The external subscription ID of the desired customer
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Ids
+
+The remote IDs of the seats to change
+
+```yaml
+Type: System.String[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- RemoteId
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Raw
+
+Returns the full API response (pagination & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -SaasCustomerId
+
+The ID of the desired SaaS Protection customer
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -SeatType
+
+The type of seat to change
+
+Allowed values:
+'User', 'SharedMailbox', 'Site', 'TeamSite', 'SharedDrive', 'Team'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- seat_type
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -WhatIf
+
+Runs the command in a mode that only reports what would happen without performing the actions.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- wi
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-The bulkSeatChange API endpoint can be used for Seat Management 2.0 only.
-You cannot change seat status
-in Seat Management 1.0, but you can add SaaS Protection to seats as described in Exploring Seat Management features.
 
-https://saasprotection.datto.com/help/M365/Content/Other_Administrative_Tasks/using-rest-api-saas-protection.htm?Highlight=api
-https://saasprotection.datto.com/help/Google/Content/Other_Administrative_Tasks/using-rest-api-saasP-GW.htm?Highlight=seats
+Endpoint : PUT /v1/saas/{saasCustomerId}/{externalSubscriptionId}/bulkSeatChange
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Set-DattoBCDRSaaSBulkSeatChange.html](https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Set-DattoBCDRSaaSBulkSeatChange.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Set-DattoBCDRSaaSBulkSeatChange.html)

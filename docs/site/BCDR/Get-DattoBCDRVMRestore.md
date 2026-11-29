@@ -1,122 +1,200 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: BCDR
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRVMRestore.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRVMRestore.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRVMRestore
 ---
 
 # Get-DattoBCDRVMRestore
 
 ## SYNOPSIS
-Gets Datto BCDR VM restores by serial number
+
+Get device VM restores by serial number
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRVMRestore -SerialNumber <String> [-Page <Int32>] [-PerPage <Int32>] [-AllResults]
- [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoBCDRVMRestore [-SerialNumber] <string> [-Page <long>] [-PerPage <long>] [-AllResults]
+ [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoBCDRVMRestore cmdlet gets device VM restores
-by serial number
+
+The Get-DattoBCDRVMRestore cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber}/vm-restores endpoint (Get device VM restores by serial number)
+
+If your API key is restricted to an organization, the device must belong to it.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoBCDRVMRestore -SerialNumber 12345
+Get-DattoBCDRVMRestore -SerialNumber 'ABC123ABC1'
 ```
 
-Gest Datto VM restores from the defined device
+Returns the result of the /v1/bcdr/device/{serialNumber}/vm-restores endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoBCDRVMRestore -SerialNumber "12345678" -Page 2 -PerPage 10
+Get-DattoBCDRVMRestore -SerialNumber 'ABC123ABC1' -Page 2 -PerPage 10
 ```
 
-Gets the Datto BCDR VM restores with the defined SerialNumber
-with the first 10 restores from the 2nd Page of results
+Returns the second page of 10 items from the /v1/bcdr/device/{serialNumber}/vm-restores endpoint
+
+### EXAMPLE 3
+
+```powershell
+Get-DattoBCDRVMRestore -SerialNumber 'ABC123ABC1' -AllResults
+```
+
+Returns every item from the /v1/bcdr/device/{serialNumber}/vm-restores endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -SerialNumber
-BCDR serial number to return data for
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PerPage is not defined 500 items are requested with each page
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Page
-Page number to return
+
+Defines the page number to return
+
+Default value: 1
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PerPage
-Amount of items to return with each Page
+
+Defines the number of items to return with each page
+
+Default value: 25
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PerPage to limit the number of
-sequential requests to the API
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -SerialNumber
+
+Device's serial number
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+Endpoint : GET /v1/bcdr/device/{serialNumber}/vm-restores
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRVMRestore.html](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRVMRestore.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRVMRestore.html)

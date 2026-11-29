@@ -1,78 +1,102 @@
 function ConvertTo-DattoBCDRQueryString {
 <#
     .SYNOPSIS
-        Converts uri filter parameters
+        Converts uri filter parameters into a query string
 
     .DESCRIPTION
-        The Invoke-DattoBCDRRequest cmdlet converts & formats uri filter parameters
-        from a function which are later used to make the full resource uri for
-        an API call
+        The ConvertTo-DattoBCDRQueryString cmdlet converts & formats a hashtable
+        of parameters into a url encoded query string that is later appended to
+        the resource uri of an API call
 
-        This is an internal helper function the ties in directly with the
-        Invoke-DattoBCDRRequest & any public functions that define parameters
+        This is an internal helper function that is used by Invoke-DattoBCDRRequest
+
+        Conversion rules:
+            - $null values are skipped
+            - Arrays are sent as comma separated lists
+            - Dates are converted to UTC and formatted as yyyy-MM-ddTHH:mm:ss.fffZ
+            - Booleans are sent as lowercase true\false
+            - Hashtables & objects are sent as compressed JSON
 
     .PARAMETER UriFilter
-        Hashtable of values to combine a functions parameters with
-        the ResourceUri parameter
+        Hashtable of query string parameters
 
-        This allows for the full uri query to occur
+    .PARAMETER MultiValueParameter
+        Defines the names of the UriFilter keys that must be sent as repeated
+        key\value pairs instead of a comma separated list
 
     .EXAMPLE
-        ConvertTo-DattoBCDRQueryString -UriFilter $UriFilter -ResourceUri '/account'
+        ConvertTo-DattoBCDRQueryString -UriFilter @{ limit = 10; ids = 1,2,3 }
 
-        Example: (From public function)
-            $UriFilter = @{}
+        Returns 'ids=1,2,3&limit=10'
 
-            ForEach ( $Key in $PSBoundParameters.GetEnumerator() ){
-                if( $excludedParameters -contains $Key.Key ){$null}
-                else{ $UriFilter += @{ $Key.Key = $Key.Value } }
-            }
+    .EXAMPLE
+        ConvertTo-DattoBCDRQueryString -UriFilter @{ states = 'active','expired' } -MultiValueParameter 'states'
 
-            1x key = https://api.datto.com/v1/account?accountId=12345
-            2x key = https://api.datto.com/v1/account?accountId=12345&details=True
+        Returns 'states=active&states=expired'
 
     .NOTES
-        N\A
+        N/A
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/Internal/ConvertTo-DattoBCDRQueryString.html
-
 #>
 
-[CmdletBinding()]
-param(
-    [Parameter(Mandatory = $false, ValueFromPipeline = $true)]
-    [hashtable]$UriFilter
-)
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false, ValueFromPipeline = $true)]
+        [hashtable]$UriFilter,
 
-    begin {}
+        [Parameter(Mandatory = $false)]
+        [string[]]$MultiValueParameter
+    )
+
+    begin {
+
+        function ConvertTo-QueryValue {
+            param ($Value)
+
+            if ($Value -is [bool]) { return $Value.ToString().ToLowerInvariant() }
+
+            if ($Value -is [datetime]) {
+                return $Value.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ', [System.Globalization.CultureInfo]::InvariantCulture)
+            }
+
+            if ($Value -is [System.Collections.IDictionary] -or $Value -is [System.Management.Automation.PSCustomObject]) {
+                return (ConvertTo-Json -InputObject $Value -Compress -Depth 10)
+            }
+
+            return [System.Convert]::ToString($Value, [System.Globalization.CultureInfo]::InvariantCulture)
+        }
+
+    }
 
     process {
 
-        if (-not $UriFilter) {
-            return ""
-        }
+        if (-not $UriFilter -or $UriFilter.Count -eq 0) { return '' }
 
-        $params = @()
-        foreach ($key in $UriFilter.Keys) {
+        $Pairs = foreach ($Key in ($UriFilter.Keys | Sort-Object)) {
 
-            $rawValue = $UriFilter[$key]
+            $Value = $UriFilter[$Key]
+            if ($null -eq $Value) { continue }
 
-            if ($rawValue -is [System.Collections.IEnumerable] -and $rawValue -isnot [string]) {
-                foreach ($item in $rawValue) {
-                    $encodedValue = [System.Net.WebUtility]::UrlEncode($item)
-                    $params += "$key=$encodedValue"
-                }
+            $EncodedKey = [System.Uri]::EscapeDataString($Key)
+
+            if ($Value -is [System.Collections.IEnumerable] -and $Value -isnot [string] -and $Value -isnot [System.Collections.IDictionary]) {
+
+                $Items = @($Value | Where-Object { $null -ne $_ } | ForEach-Object { [System.Uri]::EscapeDataString( (ConvertTo-QueryValue -Value $_) ) })
+                if ($Items.Count -eq 0) { continue }
+
+                if ($MultiValueParameter -contains $Key) { foreach ($Item in $Items) { "$EncodedKey=$Item" } }
+                else { "$EncodedKey=$($Items -join ',')" }
+
             }
             else {
-                $encodedValue = [System.Net.WebUtility]::UrlEncode($rawValue)
-                $params += "$key=$encodedValue"
+                "$EncodedKey=$([System.Uri]::EscapeDataString( (ConvertTo-QueryValue -Value $Value) ))"
             }
 
         }
 
-        $QueryString = '?' + ($params -join '&')
-        return $QueryString
+        return ($Pairs -join '&')
 
     }
 

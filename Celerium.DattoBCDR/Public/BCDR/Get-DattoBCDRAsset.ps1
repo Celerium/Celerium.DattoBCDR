@@ -1,69 +1,100 @@
 function Get-DattoBCDRAsset {
 <#
     .SYNOPSIS
-        Get Datto BCDR assets (agents and shares) for a given device
+        Get assets (agents and shares) for a given device / Get an asset(s)(agent or share) for a specific volume on a device
 
     .DESCRIPTION
-        The Get-DattoBCDRAsset cmdlet gets Datto BCDR assets
-        (agents and shares) for a given device
+        Parameter set [ List ] - The Get-DattoBCDRAsset cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber}/asset endpoint (Get assets (agents and shares) for a given device)
+
+        If your API key is restricted to an organization, the device must belong to it.
+
+        Parameter set [ ById ] - The Get-DattoBCDRAsset cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber}/asset/{volumeName} endpoint (Get an asset(s)(agent or share) for a specific volume on a device)
+
+        If your API key is restricted to an organization, the device must belong to it.
 
     .PARAMETER SerialNumber
-        BCDR serial number to return data for
+        Device's serial number
 
     .PARAMETER Page
-        Page number to return
+        Defines the page number to return
+
+        Default value: 1
 
     .PARAMETER PerPage
-        Amount of items to return with each Page
+        Defines the number of items to return with each page
+
+        Default value: 25
+
+    .PARAMETER VolumeName
+        Name of the protected volume. (The content of the 'volume' field when calling '/v1/bcdr/device/{serialNumber}/asset')
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PerPage to limit the number of
-        sequential requests to the API
+        When PerPage is not defined 500 items are requested with each page
 
-    .EXAMPLE
-        Get-DattoBCDRAsset -SerialNumber "12345678"
-
-        Gets the Datto BCDR with the defined SerialNumber and
-        returns any agents or shares
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoBCDRAsset -SerialNumber "12345678" -Page 2 -PageSize 10
+        Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1'
 
-        Gets the Datto BCDR with the defined SerialNumber and returns
-        the first 10 agents or shares from the 2nd Page of results
+        Returns the result of the /v1/bcdr/device/{serialNumber}/asset endpoint
+
+    .EXAMPLE
+        Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1' -Page 2 -PerPage 10
+
+        Returns the second page of 10 items from the /v1/bcdr/device/{serialNumber}/asset endpoint
+
+    .EXAMPLE
+        Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1' -AllResults
+
+        Returns every item from the /v1/bcdr/device/{serialNumber}/asset endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-DattoBCDRAsset -SerialNumber 'ABC123ABC1' -VolumeName 'C'
+
+        Returns the result of the /v1/bcdr/device/{serialNumber}/asset/{volumeName} endpoint
 
     .NOTES
-        N\A
+        Endpoint : GET /v1/bcdr/device/{serialNumber}/asset
+        Endpoint : GET /v1/bcdr/device/{serialNumber}/asset/{volumeName}
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAsset.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Index')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    [Alias('Get-DattoBCDRVolume')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
         [ValidateNotNullOrEmpty()]
         [string]$SerialNumber,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
+        [ValidateNotNullOrEmpty()]
+        [string]$VolumeName,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$PerPage,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PerPage,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -71,23 +102,29 @@ function Get-DattoBCDRAsset {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/bcdr/device/$SerialNumber/asset"
-
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'Index*') {
-            if ($Page)      { $UriParameters['_page']       = $Page }
-            if ($PerPage)   { $UriParameters['_perPage']    = $PerPage }
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/v1/bcdr/device/$([System.Uri]::EscapeDataString($SerialNumber))/asset/$([System.Uri]::EscapeDataString($VolumeName))"
+                $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'SerialNumber', 'VolumeName'
+            }
+            default {
+                $ResourceUri = "/v1/bcdr/device/$([System.Uri]::EscapeDataString($SerialNumber))/asset"
+                $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'SerialNumber' -NameMap @{ 'Page' = '_page'; 'PerPage' = '_perPage' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PerPage')) { $UriParameters['_perPage'] = 500 }
+            }
         }
 
-        #EndRegion  [ Parameter Translation ]
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
+        }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 

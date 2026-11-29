@@ -1,94 +1,125 @@
 function Test-DattoBCDRAPIKey {
 <#
     .SYNOPSIS
-        Test the Datto API public & secret keys
+        Test the Datto BCDR API public & secret keys
 
     .DESCRIPTION
-        The Test-DattoBCDRAPIKey cmdlet tests the base URI & API public & secret keys that were defined in the
-        Add-DattoBCDRBaseURI & Add-DattoBCDRAPIKey cmdlets
+        The Test-DattoBCDRAPIKey cmdlet tests the base URI & API keys that
+        are defined by the Add-DattoBCDRBaseURI & Add-DattoBCDRAPIKey cmdlets
+
+        Helpful when needing to validate general functionality or when using
+        RMM deployment tools
+
+        The test makes a single GET request to the /v1/bcdr/device endpoint that
+        only asks for one device
+
+        A 200 status code means the base URI & API keys are valid. A 401 status code means
+        the API keys were not accepted & a 403 status code means the keys are valid but are
+        not allowed to read devices
 
     .PARAMETER BaseUri
-        Define the base URI for the Datto API connection using Datto's URI or a custom URI
+        Define the base URI for the Datto BCDR API connection
+        using Datto's URI or a custom URI
 
-        The default base URI is https://api.datto.com/v1/bcdr
-
-    .EXAMPLE
-        Test-DattoBCDRBaseURI
-
-        Tests the base URI & API access token that was defined in the
-        Add-DattoBCDRBaseURI & Add-DattoBCDRAPIKey cmdlets
-
-        The default full base uri test path is:
-            https://api.datto.com/v1/bcdr/device
+        By default the value used is the one defined by the
+        Add-DattoBCDRBaseURI function
 
     .EXAMPLE
-        Test-DattoBCDRBaseURI -BaseUri http://myapi.gateway.celerium.org
+        Test-DattoBCDRAPIKey
 
-        Tests the base URI & API access token that was defined in the
+        Tests the base URI & API keys that are defined by the
         Add-DattoBCDRBaseURI & Add-DattoBCDRAPIKey cmdlets
 
-        The full base uri test path in this example is:
-            http://myapi.gateway.celerium.org/device
+    .EXAMPLE
+        Test-DattoBCDRAPIKey -BaseUri https://myapi.gateway.celerium.org
+
+        Tests the defined base URI & the API keys that were defined by
+        the Add-DattoBCDRAPIKey cmdlet
+
+        The full test uri in this example is:
+            https://myapi.gateway.celerium.org/v1/bcdr/device?_perPage=1
 
     .NOTES
-        N\A
+        N/A
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Test-DattoBCDRAPIKey.html
 #>
 
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Test')]
     Param (
-        [parameter(ValueFromPipeline = $true)]
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
         [string]$BaseUri = $DattoBCDRModuleBaseUri
     )
 
-    begin { $ResourceUri = "/bcdr/agent" }
+    begin { $ResourceUri = '/v1/bcdr/device?_perPage=1' }
 
     process {
 
+        $ApiKey = Get-DattoBCDRAPIKey -AsPlainText -WarningAction SilentlyContinue
+
+        if ([bool]$BaseUri -eq $false -or [bool]$ApiKey -eq $false) {
+            Write-Error "The BaseUri and or API keys are not set. Please run the Add-DattoBCDRAPIKey & Add-DattoBCDRBaseURI cmdlets before running this function"
+            return
+        }
+
+        $TargetUri = $BaseUri.TrimEnd('/') + $ResourceUri
+        Write-Verbose "Testing API keys against [ $TargetUri ]"
+
+        # Windows PowerShell does not always negotiate TLS 1.2 by default
+        if ($PSEdition -eq 'Desktop') {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        }
+
         try {
 
-            $ApiToken = Get-DattoBCDRAPIKey -AsPlainText
-            $ApiTokenBase64 = [Convert]::ToBase64String( [Text.Encoding]::ASCII.GetBytes( ("{0}:{1}" -f ($ApiToken).PublicKey,($ApiToken).SecretKey) ) )
+            $Credential = [Convert]::ToBase64String( [System.Text.Encoding]::ASCII.GetBytes( ('{0}:{1}' -f $ApiKey.PublicKey, $ApiKey.SecretKey) ) )
 
-            $Headers = @{}
-            $Headers.Add('Authorization', 'Basic {0}'-f $ApiTokenBase64)
+            $Headers = @{
+                'Authorization' = "Basic $Credential"
+                'Accept'        = 'application/json'
+            }
 
             $Parameters = @{
-                'Method'        = 'GET'
-                'Uri'           = $BaseUri + $ResourceUri
-                'Headers'       = $Headers
-                'UserAgent'     = $DattoBCDRModuleUserAgent
-                UseBasicParsing = $true
+                'Method'            = 'GET'
+                'Uri'               = $TargetUri
+                'Headers'           = $Headers
+                'UserAgent'         = $DattoBCDRModuleUserAgent
+                'UseBasicParsing'   = $true
             }
 
             $RestOutput = Invoke-WebRequest @Parameters -ErrorAction Stop
+
         }
         catch {
 
+            # Windows PowerShell exposes StatusDescription, PowerShell Core exposes ReasonPhrase
+            $Description = if ($PSEdition -eq 'Desktop') { $_.Exception.Response.StatusDescription } else { $_.Exception.Response.ReasonPhrase }
+
             [PSCustomObject]@{
-                Method              = $_.Exception.Response.Method
-                StatusCode          = $_.Exception.Response.StatusCode.value__
-                StatusDescription   = $_.Exception.Response.StatusDescription
+                Method              = 'GET'
+                StatusCode          = [int]$_.Exception.Response.StatusCode
+                StatusDescription   = $Description
                 Message             = $_.Exception.Message
-                URI                 = $($DattoBCDRModuleBaseUri + $ResourceUri)
+                URI                 = $TargetUri
             }
 
         }
         finally {
-            [void] ($Headers.Remove('Authorization'))
+            $Headers    = $null
+            $Credential = $null
+            $ApiKey     = $null
         }
 
         if ($RestOutput) {
-            $Data = @{}
-            $Data = $RestOutput
 
             [PSCustomObject]@{
-                StatusCode          = $Data.StatusCode
-                StatusDescription   = $Data.StatusDescription
-                URI                 = $($DattoBCDRModuleBaseUri + $ResourceUri)
+                StatusCode          = [int]$RestOutput.StatusCode
+                StatusDescription   = $RestOutput.StatusDescription
+                URI                 = $TargetUri
             }
+
         }
 
     }

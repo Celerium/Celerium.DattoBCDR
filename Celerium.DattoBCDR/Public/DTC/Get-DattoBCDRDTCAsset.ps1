@@ -1,101 +1,97 @@
 function Get-DattoBCDRDTCAsset {
 <#
     .SYNOPSIS
-        Get details for direct-to-cloud assets
+        Get details for direct-to-cloud assets / Get further details for a specific direct-to-cloud asset
 
     .DESCRIPTION
-        The Get-DattoBCDRDTCAsset cmdlet get details for
-        direct-to-cloud assets
+        Parameter set [ List ] - The Get-DattoBCDRDTCAsset cmdlet invokes the GET method of the /v1/dtc/assets endpoint (Get details for direct-to-cloud assets)
 
-    .PARAMETER ClientID
-        ClientID for the direct-to-cloud assets
+        Results are filtered if your API key is restricted to an organization.
 
-        Can be found in the organizationId
+        Parameter set [ ById ] - The Get-DattoBCDRDTCAsset cmdlet invokes the GET method of the /v1/dtc/{clientId}/assets/{assetUuid} endpoint (Get further details for a specific direct-to-cloud asset)
 
-    .PARAMETER AssetsOnly
-        When defined with ClientID this filters the results returned
-        from the /dtc/assets endpoint
-
-        When not defined with ClientID assets are returned from the
-        /dtc/{clientId}/assets endpoint
-
-    .PARAMETER AssetUUID
-        AssetUUID for the direct-to-cloud assets
+    .PARAMETER ClientId
+        The ID of the client to filter by
 
     .PARAMETER Page
-        Page number to return
+        Defines the page number to return
+
+        Default value: 1
 
     .PARAMETER PerPage
-        Amount of items to return with each Page
+        Defines the number of items to return with each page
+
+        Default value: 25
+
+    .PARAMETER AssetUuid
+        The UUID of the asset
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PerPage to limit the number of
-        sequential requests to the API
+        When PerPage is not defined 500 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
         Get-DattoBCDRDTCAsset
 
-        Gets details for direct-to-cloud assets
+        Returns the result of the /v1/dtc/assets endpoint
 
     .EXAMPLE
-        Get-DattoBCDRDTCAsset -ClientID 123456 -AssetsOnly
+        Get-DattoBCDRDTCAsset -Page 2 -PerPage 10
 
-        Filters results for direct-to-cloud assets for a specific client
-
-    .EXAMPLE
-        Get-DattoBCDRDTCAsset -ClientID 123456
-
-        Gets details for direct-to-cloud assets for a specific client
+        Returns the second page of 10 items from the /v1/dtc/assets endpoint
 
     .EXAMPLE
-        Get-DattoBCDRDTCAsset -ClientID 12345 -AssetUUID "123e4567-e89b-12d3-a456-426614174000"
+        Get-DattoBCDRDTCAsset -AllResults
 
-        Gets details for a specific direct-to-cloud asset
+        Returns every item from the /v1/dtc/assets endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-DattoBCDRDTCAsset -ClientId 12345 -AssetUuid '00000000-0000-0000-0000-000000000000'
+
+        Returns the result of the /v1/dtc/{clientId}/assets/{assetUuid} endpoint
 
     .NOTES
-        N\A
+        Endpoint : GET /v1/dtc/assets
+        Endpoint : GET /v1/dtc/{clientId}/assets/{assetUuid}
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCAsset.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(Mandatory = $false, ValueFromPipeline = $true, ParameterSetName = 'Index')]
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'IndexByAsset')]
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'IndexByUUID')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
         [ValidateNotNullOrEmpty()]
-        [int]$ClientID,
+        [int64]$ClientId,
 
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'IndexByUUID')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
         [ValidateNotNullOrEmpty()]
-        [string]$AssetUUID,
+        [string]$AssetUuid,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [switch]$AssetsOnly,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [Parameter(Mandatory = $false, ParameterSetName = 'IndexByAsset')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PerPage,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [Parameter(Mandatory = $false, ParameterSetName = 'IndexByAsset')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$PerPage,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [Parameter(Mandatory = $false, ParameterSetName = 'IndexByAsset')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -104,30 +100,28 @@ function Get-DattoBCDRDTCAsset {
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
         switch ($PSCmdlet.ParameterSetName) {
-            'Index'         { $ResourceUri = "/dtc/assets" }
-            'IndexByAsset'  { $ResourceUri = "/dtc/$ClientID/assets" }
-            'IndexByUUID'   { $ResourceUri = "/dtc/$ClientID/assets/$AssetUUID" }
+            'ById' {
+                $ResourceUri = "/v1/dtc/$([System.Uri]::EscapeDataString($ClientId))/assets/$([System.Uri]::EscapeDataString($AssetUuid))"
+                $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'ClientId', 'AssetUuid'
+            }
+            default {
+                $ResourceUri = "/v1/dtc/assets"
+                $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'Page' = '_page'; 'PerPage' = '_perPage' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PerPage')) { $UriParameters['_perPage'] = 500 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($ClientID)  { $UriParameters['clientId']    = $ClientID }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        if ($PSCmdlet.ParameterSetName -ne 'IndexByUUID') {
-            if ($Page)      { $UriParameters['_page']       = $Page }
-            if ($PerPage)   { $UriParameters['_perPage']    = $PerPage }
-        }
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        #EndRegion  [ Parameter Translation ]
-
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri -UriFilter $UriParameters
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 

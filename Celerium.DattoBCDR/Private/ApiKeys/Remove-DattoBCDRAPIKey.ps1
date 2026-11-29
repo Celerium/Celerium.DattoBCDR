@@ -1,39 +1,38 @@
 function Remove-DattoBCDRAPIKey {
 <#
     .SYNOPSIS
-        Removes the Datto API public & secret key global variables
+        Removes the API public & secret keys from the global variables
 
     .DESCRIPTION
-        The Remove-DattoBCDRAPIKey cmdlet removes the Datto API public & secret key global variables
+        The Remove-DattoBCDRAPIKey cmdlet removes the API public & secret keys
+        from the global variables
 
     .EXAMPLE
         Remove-DattoBCDRAPIKey
 
-        Removes the Datto API public & secret key global variables
+        Removes the API public & secret keys from the global variables
 
     .NOTES
-        N\A
+        N/A
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Remove-DattoBCDRAPIKey.html
 #>
 
-    [cmdletbinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'None')]
+    [CmdletBinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'None')]
     Param ()
 
     begin {}
 
     process {
 
-        switch ([bool]$DattoBCDRModuleApiKey) {
-            $true   { Remove-Variable -Name "DattoBCDRModuleApiKey" -Scope Global -Force }
-            $false  { Write-Warning "The Datto API [ public ] key is not set. Nothing to remove" }
+        if ([bool]$DattoBCDRModuleApiKey -or [bool]$DattoBCDRModuleApiSecretKey) {
+            if ($PSCmdlet.ShouldProcess('DattoBCDRModuleApiKey, DattoBCDRModuleApiSecretKey')) {
+                Remove-Variable -Name 'DattoBCDRModuleApiKey' -Scope Global -Force -ErrorAction SilentlyContinue
+                Remove-Variable -Name 'DattoBCDRModuleApiSecretKey' -Scope Global -Force -ErrorAction SilentlyContinue
+            }
         }
-
-        switch ([bool]$DattoBCDRModuleApiSecretKey) {
-            $true   { Remove-Variable -Name "DattoBCDRModuleApiSecretKey" -Scope Global -Force }
-            $false  { Write-Warning "The Datto API [ secret ] key is not set. Nothing to remove" }
-        }
+        else { Write-Warning "The Datto BCDR API keys are not set. Nothing to remove" }
 
     }
 

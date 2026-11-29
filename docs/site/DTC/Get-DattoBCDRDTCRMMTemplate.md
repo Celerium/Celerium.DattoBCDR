@@ -1,74 +1,108 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: DTC
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCRMMTemplate.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCRMMTemplate.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRDTCRMMTemplate
 ---
 
 # Get-DattoBCDRDTCRMMTemplate
 
 ## SYNOPSIS
+
 Get RMM templates
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRDTCRMMTemplate [-ClientID <Int32>] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoBCDRDTCRMMTemplate [[-ClientId] <string>] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoBCDRDTCRMMTemplate cmdlet gets RMM templates
-for direct-to-cloud assets
+
+The Get-DattoBCDRDTCRMMTemplate cmdlet invokes the GET method of the /v1/dtc/rmm-templates endpoint (Get RMM templates)
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-DattoBCDRDTCRMMTemplate
 ```
 
-Gets RMM templates for all direct-to-cloud assets
-
-### EXAMPLE 2
-```powershell
-Get-DattoBCDRDTCRMMTemplate -ClientID 123456
-```
-
-Gets RMM templates for the defined direct-to-cloud assets
+Returns the result of the /v1/dtc/rmm-templates endpoint
 
 ## PARAMETERS
 
-### -ClientID
-ClientID for the direct-to-cloud assets
+### -ClientId
 
-Can be found in the organizationId
+client ID to specify by
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+### -Raw
+
+Returns the full API response (pagination & data) instead of only the data
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+Endpoint : GET /v1/dtc/rmm-templates
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCRMMTemplate.html](https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCRMMTemplate.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCRMMTemplate.html)

@@ -1,89 +1,136 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: SaaS
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSApplication.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSApplication.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRSaaSApplication
 ---
 
 # Get-DattoBCDRSaaSApplication
 
 ## SYNOPSIS
-Get Datto SaaS protection backup data for a given customer
+
+Get SaaS Protection backup data for the given customer
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRSaaSApplication -SaasCustomerId <Int32> [-DaysUntil <Int32>] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoBCDRSaaSApplication [-SaasCustomerId] <long> [-DaysUntil <long>] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoBCDRApplication cmdlet gets Datto SaaS protection
-backup data for a given customer
+
+The Get-DattoBCDRSaaSApplication cmdlet invokes the GET method of the /v1/saas/{saasCustomerId}/applications endpoint (Get SaaS Protection backup data for the given customer)
+
+If your API key is restricted to an organization, the SaaS Protection customer must belong to it.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoBCDRApplication -SaasCustomerId "123456"
+Get-DattoBCDRSaaSApplication -SaasCustomerId 12345
 ```
 
-Gets the Datto SaaS protection backup data from the define customer ID and
-does not include remote IDs
-
-### EXAMPLE 2
-```powershell
-Get-DattoBCDRApplication -SaasCustomerId "123456" -DaysUntil 30
-```
-
-Gets the Datto SaaS protection backup data from the define customer ID and
-includes reports that will generated in the next 30 days
+Returns the result of the /v1/saas/{saasCustomerId}/applications endpoint
 
 ## PARAMETERS
 
-### -SaasCustomerId
-ID of the Datto SaaS organization
+### -DaysUntil
+
+Days until the report should be generated
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -DaysUntil
-The number of days until the report should be generated
+### -Raw
+
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+### -SaasCustomerId
+
+The ID of the SaaS Protection customer
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases:
+- Id
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+Endpoint : GET /v1/saas/{saasCustomerId}/applications
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSApplication.html](https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSApplication.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSApplication.html)

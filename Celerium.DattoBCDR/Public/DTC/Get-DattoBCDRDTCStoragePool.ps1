@@ -1,30 +1,36 @@
 function Get-DattoBCDRDTCStoragePool {
 <#
     .SYNOPSIS
-        Gets storage pool usage
+        Get storage pool usage by pool name
 
     .DESCRIPTION
-        The Get-DattoBCDRDTCStoragePool cmdlet gets storage pool usage
-        for direct-to-cloud assets
+        The Get-DattoBCDRDTCStoragePool cmdlet invokes the GET method of the /v1/dtc/storage-pool endpoint (Get storage pool usage by pool name)
+
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
         Get-DattoBCDRDTCStoragePool
 
-        Gets storage pool usage for all direct-to-cloud assets
+        Returns the result of the /v1/dtc/storage-pool endpoint
 
     .NOTES
-        N\A
+        Endpoint : GET /v1/dtc/storage-pool
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/DTC/Get-DattoBCDRDTCStoragePool.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param ()
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
+    )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -32,9 +38,19 @@ function Get-DattoBCDRDTCStoragePool {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/dtc/storage-pool"
+        $ResourceUri = "/v1/dtc/storage-pool"
+        $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters
 
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
+        }
+
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
+
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 
