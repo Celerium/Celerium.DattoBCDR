@@ -1,53 +1,62 @@
 function Add-DattoBCDRBaseURI {
 <#
     .SYNOPSIS
-        Sets the base URI for the Datto API connection
+        Sets the base URI for the Datto BCDR API connection
 
     .DESCRIPTION
-        The Add-DattoBCDRBaseURI cmdlet sets the base URI which is
-        later used to construct the full URI for all API calls
+        The Add-DattoBCDRBaseURI cmdlet sets the base URI which is used
+        to construct the full URI for all API calls
 
-    .PARAMETER BaseUri
-        Define the base URI for the Datto API connection using Datto's URI or a custom URI
+        Only the scheme and host of the URL are kept, the API paths such as
+        /v1/bcdr/device are added by each function. This means an older base URI
+        such as https://api.datto.com/v1 is also accepted
+
+    .PARAMETER BaseURI
+        Sets the base URI for the Datto BCDR API connection
+
+        The URL must use https
+
+        Default value: https://api.datto.com
 
     .PARAMETER DataCenter
-        Datto's URI connection point that can be one of the predefined data centers
+        Defines the data center to use, which sets a predefined base URI
 
-        The accepted values for this parameter are:
-        [ US ]
-            US = https://api.datto.com/v1
+        Allowed values:
+        'US'
+
+        US = https://api.datto.com
 
     .EXAMPLE
         Add-DattoBCDRBaseURI
 
-        The default base URI will use https://api.datto.com/v1
+        The base URI will use https://api.datto.com
 
     .EXAMPLE
         Add-DattoBCDRBaseURI -DataCenter US
 
-        The default base URI will use https://api.datto.com/v1
+        The base URI will use https://api.datto.com
 
     .EXAMPLE
-        Add-DattoBCDRBaseURI -BaseUri http://myapi.gateway.celerium.org
+        'https://myapi.gateway.celerium.org' | Add-DattoBCDRBaseURI
 
-        A custom API gateway of http://myapi.gateway.celerium.org will be used
-        for all API calls to Datto's API
+        The base URI is passed in from the pipeline and will use https://myapi.gateway.celerium.org
 
     .NOTES
-        N\A
+        N/A
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Add-DattoBCDRBaseURI.html
 #>
 
-    [cmdletbinding(DefaultParameterSetName = 'PreDefinedUri')]
+    [CmdletBinding(DefaultParameterSetName = 'CustomUri')]
     [Alias('Set-DattoBCDRBaseURI')]
     Param (
-        [Parameter(Mandatory = $false , ValueFromPipeline = $true)]
-        [string]$BaseUri = 'https://api.datto.com/v1',
+        [Parameter(Mandatory = $false, ValueFromPipeline = $true, Position = 0, ParameterSetName = 'CustomUri')]
+        [ValidateNotNullOrEmpty()]
+        [string]$BaseURI = 'https://api.datto.com',
 
-        [Parameter(Mandatory = $false)]
-        [ValidateSet( 'US' )]
+        [Parameter(Mandatory = $true, ParameterSetName = 'DataCenter')]
+        [ValidateSet('US')]
         [string]$DataCenter
     )
 
@@ -55,15 +64,22 @@ function Add-DattoBCDRBaseURI {
 
     process {
 
-        if ($BaseUri[$BaseUri.Length-1] -eq "/") {
-            $BaseUri = $BaseUri.Substring(0,$BaseUri.Length-1)
+        if ($PSCmdlet.ParameterSetName -eq 'DataCenter') {
+            switch ($DataCenter) {
+                'US' { $BaseURI = 'https://api.datto.com' }
+            }
         }
 
-        switch ($DataCenter) {
-            'US' { $BaseUri = 'https://api.datto.com/v1' }
+        $ParsedUri = $null
+        if (-not [System.Uri]::TryCreate($BaseURI.Trim(), [System.UriKind]::Absolute, [ref]$ParsedUri) -or $ParsedUri.Scheme -ne 'https') {
+            throw "The base URI [ $BaseURI ] is not valid, it must be an absolute https url such as https://api.datto.com"
         }
 
-        Set-Variable -Name "DattoBCDRModuleBaseUri" -Value $BaseUri -Option ReadOnly -Scope Global -Force
+        $NormalizedUri = $ParsedUri.GetLeftPart([System.UriPartial]::Authority)
+
+        Write-Verbose "Using URI: [ $NormalizedUri ]"
+        Set-Variable -Name 'DattoBCDRModuleBaseUri'          -Value $NormalizedUri               -Option ReadOnly -Scope Global -Force
+        Set-Variable -Name 'DattoBCDRModuleBaseUriComplete'  -Value ($NormalizedUri + '/v1')     -Option ReadOnly -Scope Global -Force
 
     }
 

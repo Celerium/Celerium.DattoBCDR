@@ -4,124 +4,115 @@ function Get-DattoBCDRActivityLog {
         Gets a filtered list of activity logs ordered by date
 
     .DESCRIPTION
-        The Get-DattoBCDRActivityLog cmdlet gets a filtered
-        list of activity logs ordered by date
+        The Get-DattoBCDRActivityLog cmdlet invokes the GET method of the /v1/report/activity-log endpoint (Gets a filtered list of activity logs ordered by date)
+
+        Results are filtered if your API key is restricted to an organization.
 
     .PARAMETER ClientName
-        Defines a client name with which to do a partial/prefix match
-
-    .PARAMETER Since
-        Defines the number of days (unless overridden with sinceUnits),
-        up until now, for which to produce logs
-
-    .PARAMETER SinceUnits
-        Defines the units to use for the since filter
-
-        Available values : days, hours, minutes
-
-    .PARAMETER Target
-        Defines a comma-separated array of targetType:targetId tuples
-
-        Example: bcdr-device:DC1234DC1234
-
-    .PARAMETER TargetType
-        Defines the type of target for which to find activity logs
-
-        Example: bcdr-device
-
-    .PARAMETER User
-        Defines a username with which to do a partial/prefix match
+        A client name with which to do a partial/prefix match
 
     .PARAMETER Page
-        Page number to return
+        Defines the page number to return
+
+        Default value: 1
 
     .PARAMETER PerPage
-        Amount of items to return with each Page
+        Defines the number of items to return with each page
+
+        Default value: 25
+
+    .PARAMETER Since
+        The number of days (unless overridden with sinceUnits), up until now, for which to produce logs
+
+        Default value: 1
+
+    .PARAMETER SinceUnits
+        The units to use for the since filter
+
+        Default value: days
+
+        Allowed values:
+        'days', 'hours', 'minutes'
+
+    .PARAMETER Target
+        A comma-separated array of targetType:targetId tuples
+
+    .PARAMETER TargetType
+        The type of target for which to find activity logs
+
+    .PARAMETER User
+        A username with which to do a partial/prefix match
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PerPage to limit the number of
-        sequential requests to the API
+        When PerPage is not defined 500 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
         Get-DattoBCDRActivityLog
 
-        Gets the Datto BCDR platform activity logs from the past day
+        Returns the result of the /v1/report/activity-log endpoint
 
     .EXAMPLE
-        Get-DattoBCDRActivityLog -Since 7 -SinceUnits days
+        Get-DattoBCDRActivityLog -Page 2 -PerPage 10
 
-        Gets the Datto BCDR platform activity logs from the past 7 day
-
-    .EXAMPLE
-        Get-DattoBCDRActivityLog -User bob -Since 7 -SinceUnits days
-
-        Gets the Datto BCDR platform activity logs for the user
-        named bob from the past 7 day
+        Returns the second page of 10 items from the /v1/report/activity-log endpoint
 
     .EXAMPLE
-        Get-DattoBCDRActivityLog -Since 30 -SinceUnits days -Target 'bcdr-device:D0123456789','bcdr-device:D9876543210'
+        Get-DattoBCDRActivityLog -AllResults
 
-        Gets the Datto BCDR platform activity logs from the defined
-        targets for the past 30 day
-
-    .EXAMPLE
-        Get-DattoBCDRActivityLog -Since 30 -SinceUnits days -Page 2 -PageSize 10
-
-        Gets the Datto BCDR platform activity logs from the past 30 day
-
-        Returns the second Page of 10 items
+        Returns every item from the /v1/report/activity-log endpoint by requesting every page of the results
 
     .NOTES
-        N/A
+        Endpoint : GET /v1/report/activity-log
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/Reporting/Get-DattoBCDRActivityLog.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateNotNullOrEmpty()]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
         [string]$ClientName,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$Since,
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [validateSet('days', 'hours', 'minutes')]
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PerPage,
+
+        [Parameter(Mandatory = $false)]
+        [int64]$Since,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('days', 'hours', 'minutes')]
         [string]$SinceUnits,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
+        [Parameter(Mandatory = $false)]
         [string[]]$Target,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateNotNullOrEmpty()]
+        [Parameter(Mandatory = $false)]
         [string]$TargetType,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateNotNullOrEmpty()]
+        [Parameter(Mandatory = $false)]
         [string]$User,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false)]
+        [switch]$AllResults,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$PerPage,
-
-        [Parameter( Mandatory = $false, ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -129,29 +120,21 @@ function Get-DattoBCDRActivityLog {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/report/activity-log"
+        $ResourceUri = "/v1/report/activity-log"
+        $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'Page' = '_page'; 'PerPage' = '_perPage' }
+        if ($AllResults -and -not $PSBoundParameters.ContainsKey('PerPage')) { $UriParameters['_perPage'] = 500 }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($ClientName)    { $UriParameters['clientName']  = $ClientName }
-            if ($Page)          { $UriParameters['_page']       = $Page }
-            if ($PerPage)       { $UriParameters['_perPage']    = $PerPage }
-            if ($Since)         { $UriParameters['since']       = $Since }
-            if ($SinceUnits)    { $UriParameters['sinceUnits']  = $SinceUnits }
-            if ($Target)        { $UriParameters['target']      = $Target }
-            if ($TargetType)    { $UriParameters['targetType']  = $TargetType }
-            if ($User)          { $UriParameters['user']        = $User }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 

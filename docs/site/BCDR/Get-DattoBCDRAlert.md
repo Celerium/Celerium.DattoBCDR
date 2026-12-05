@@ -1,120 +1,166 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: BCDR
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAlert.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAlert.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRAlert
 ---
 
 # Get-DattoBCDRAlert
 
 ## SYNOPSIS
-Gets Datto BCDR alerts for a given device
+
+Get alerts for a given device
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRAlert -SerialNumber <String> [-Page <Int32>] [-PerPage <Int32>] [-AllResults] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoBCDRAlert [-SerialNumber] <string> [-Page <long>] [-AllResults] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoBCDRAlert cmdlet gets Datto BCDR alerts for a given device
+
+The Get-DattoBCDRAlert cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber}/alert endpoint (Get alerts for a given device)
+
+If your API key is restricted to an organization, the device must belong to it.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoBCDRAlert -SerialNumber "12345678"
+Get-DattoBCDRAlert -SerialNumber 'ABC123ABC1'
 ```
 
-Gets the Datto BCDR with the defined SerialNumber and returns any alerts
+Returns the result of the /v1/bcdr/device/{serialNumber}/alert endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoBCDRAlert -SerialNumber "12345678" -Page 2 -PageSize 10
+Get-DattoBCDRAlert -SerialNumber 'ABC123ABC1' -AllResults
 ```
 
-Gets the Datto BCDR with the defined SerialNumber
-with the first 10 alerts from the 2nd Page of results
+Returns every item from the /v1/bcdr/device/{serialNumber}/alert endpoint by requesting every page of the results
 
 ## PARAMETERS
 
-### -SerialNumber
-BCDR serial number to return data for
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Page
-Page number to return
+
+Defines the page number to return
+
+Default value: 1
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -PerPage
-Amount of items to return with each Page
+### -Raw
+
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -SerialNumber
 
-This can be used in unison with -PerPage to limit the number of
-sequential requests to the API
+Device's serial number
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+Endpoint : GET /v1/bcdr/device/{serialNumber}/alert
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAlert.html](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAlert.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAlert.html)

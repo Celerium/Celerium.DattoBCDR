@@ -1,228 +1,309 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: Reporting
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/Reporting/Get-DattoBCDRActivityLog.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/Reporting/Get-DattoBCDRActivityLog.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRActivityLog
 ---
 
 # Get-DattoBCDRActivityLog
 
 ## SYNOPSIS
+
 Gets a filtered list of activity logs ordered by date
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRActivityLog [-ClientName <String>] [-Since <Int32>] [-SinceUnits <String>] [-Target <String[]>]
- [-TargetType <String>] [-User <String>] [-Page <Int32>] [-PerPage <Int32>] [-AllResults] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoBCDRActivityLog [[-ClientName] <string>] [[-Page] <long>] [[-PerPage] <long>]
+ [[-Since] <long>] [[-SinceUnits] <string>] [[-Target] <string[]>] [[-TargetType] <string>]
+ [[-User] <string>] [-AllResults] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoBCDRActivityLog cmdlet gets a filtered
-list of activity logs ordered by date
+
+The Get-DattoBCDRActivityLog cmdlet invokes the GET method of the /v1/report/activity-log endpoint (Gets a filtered list of activity logs ordered by date)
+
+Results are filtered if your API key is restricted to an organization.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-DattoBCDRActivityLog
 ```
 
-Gets the Datto BCDR platform activity logs from the past day
+Returns the result of the /v1/report/activity-log endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoBCDRActivityLog -Since 7 -SinceUnits days
+Get-DattoBCDRActivityLog -Page 2 -PerPage 10
 ```
 
-Gets the Datto BCDR platform activity logs from the past 7 day
+Returns the second page of 10 items from the /v1/report/activity-log endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoBCDRActivityLog -User bob -Since 7 -SinceUnits days
+Get-DattoBCDRActivityLog -AllResults
 ```
 
-Gets the Datto BCDR platform activity logs for the user
-named bob from the past 7 day
-
-### EXAMPLE 4
-```powershell
-Get-DattoBCDRActivityLog -Since 30 -SinceUnits days -Target 'bcdr-device:D0123456789','bcdr-device:D9876543210'
-```
-
-Gets the Datto BCDR platform activity logs from the defined
-targets for the past 30 day
-
-### EXAMPLE 5
-```powershell
-Get-DattoBCDRActivityLog -Since 30 -SinceUnits days -Page 2 -PageSize 10
-```
-
-Gets the Datto BCDR platform activity logs from the past 30 day
-
-Returns the second Page of 10 items
+Returns every item from the /v1/report/activity-log endpoint by requesting every page of the results
 
 ## PARAMETERS
 
+### -AllResults
+
+Returns all items from the endpoint by requesting every page of the results
+
+When PerPage is not defined 500 items are requested with each page
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### -ClientName
-Defines a client name with which to do a partial/prefix match
+
+A client name with which to do a partial/prefix match
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Since
-Defines the number of days (unless overridden with sinceUnits),
-up until now, for which to produce logs
-
-```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -SinceUnits
-Defines the units to use for the since filter
-
-Available values : days, hours, minutes
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -Target
-Defines a comma-separated array of targetType:targetId tuples
-
-Example: bcdr-device:DC1234DC1234
-
-```yaml
-Type: String[]
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -TargetType
-Defines the type of target for which to find activity logs
-
-Example: bcdr-device
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -User
-Defines a username with which to do a partial/prefix match
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Page
-Page number to return
+
+Defines the page number to return
+
+Default value: 1
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PerPage
-Amount of items to return with each Page
+
+Defines the number of items to return with each page
+
+Default value: 25
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 2
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PerPage to limit the number of
-sequential requests to the API
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -Since
+
+The number of days (unless overridden with sinceUnits), up until now, for which to produce logs
+
+Default value: 1
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 3
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -SinceUnits
+
+The units to use for the since filter
+
+Default value: days
+
+Allowed values:
+'days', 'hours', 'minutes'
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 4
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Target
+
+A comma-separated array of targetType:targetId tuples
+
+```yaml
+Type: System.String[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 5
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -TargetType
+
+The type of target for which to find activity logs
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 6
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -User
+
+A username with which to do a partial/prefix match
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: 7
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v1/report/activity-log
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/Reporting/Get-DattoBCDRActivityLog.html](https://celerium.github.io/Celerium.DattoBCDR/site/Reporting/Get-DattoBCDRActivityLog.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/Reporting/Get-DattoBCDRActivityLog.html)

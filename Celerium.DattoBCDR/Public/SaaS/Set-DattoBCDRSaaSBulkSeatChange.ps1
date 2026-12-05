@@ -1,106 +1,86 @@
 function Set-DattoBCDRSaaSBulkSeatChange {
 <#
     .SYNOPSIS
-        Sets Datto SaaS Protection bulk seat changes
+        Bulk seats assignment
 
     .DESCRIPTION
-        The Set-DattoBCDRBulkSeatChange cmdlet is used to bulk set SaaS
-        Protection seat changes
+        The Set-DattoBCDRSaaSBulkSeatChange cmdlet invokes the PUT method of the /v1/saas/{saasCustomerId}/{externalSubscriptionId}/bulkSeatChange endpoint (Bulk seats assignment)
+
+        If your API key is restricted to an organization, the SaaS Protection customer must belong to it.
+
+        This is a write function. It changes data in Datto. Use -WhatIf to see the request without sending it
 
     .PARAMETER SaasCustomerId
-        ID of the Datto SaaS organization
+        The ID of the desired SaaS Protection customer
 
     .PARAMETER ExternalSubscriptionId
-        Defines the external Subscription ID used to set SaaS bulk seat changes
-
-        The ExternalSubscriptionId can be found by referencing
-        the data returned from Get-DattoBCDRApplication
-
-        Example:
-            'Classic:Office365:654321'
-            'Classic:GoogleApps:654321'
-
-    .PARAMETER SeatType
-        Defines the seat type to backup
-
-        This is a case-sensitive value
-
-        Seat Types can be found by referencing the data returned from Get-DattoBCDRSeat
-
-        Example:
-            Office365: 'User', 'SharedMailbox', 'Site', 'TeamSite', 'Team'
-            Google:    'User', 'SharedDrive'
+        The external subscription ID of the desired customer
 
     .PARAMETER ActionType
-        Defines what action to take against the seat
-
-        This is a case-sensitive value
-
-        Active (License):           The seat exists in the organization and is actively backed up, meaning the seat is protected
-        Paused (Pause):             The seat exists in the organization; backups were enabled but are currently paused
-        Unprotected (Unlicense):    The seat exists in the organization but backups are not enabled
+        The action to apply to the seats
 
         Allowed values:
-            'License', 'Pause', 'Unlicense'
+        'License', 'Unlicense', 'Pause'
 
-    .PARAMETER RemoteId
-        Defines the comma separated target IDs to change
+    .PARAMETER Ids
+        The remote IDs of the seats to change
 
-        Remote IDs can be found by referencing the data returned from Get-DattoApplication
+    .PARAMETER SeatType
+        The type of seat to change
 
-        Example:
-            ab23-bdf234-1234-asdf
+        Allowed values:
+        'User', 'SharedMailbox', 'Site', 'TeamSite', 'SharedDrive', 'Team'
+
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
-        Set-DattoBCDRBulkSeatChange -SaasCustomerId "123456" -ExternalSubscriptionId 'Classic:Office365:654321' -SeatType "User" -ActionType License -RemoteId "ab23-bdf234-1234-asdf"
+        Set-DattoBCDRSaaSBulkSeatChange -SaasCustomerId 12345 -ExternalSubscriptionId '1234567890' -ActionType 'License' -Ids '1234567890' -SeatType 'User' -WhatIf
 
-        Sets the Datto SaaS protection seats from the defined Office365 customer ID
-
-    .EXAMPLE
-        Set-DattoBCDRBulkSeatChange -SaasCustomerId "123456" -ExternalSubscriptionId 'Classic:GoogleApps:654321' -SeatType "SharedDrive" -ActionType Pause -RemoteId "ab23-bdf234-1234-asdf"
-
-        Sets the Datto SaaS protection seats from the defined Google customer ID
+        Shows the PUT request to the /v1/saas/{saasCustomerId}/{externalSubscriptionId}/bulkSeatChange endpoint without sending it
 
     .NOTES
-        The bulkSeatChange API endpoint can be used for Seat Management 2.0 only. You cannot change seat status
-        in Seat Management 1.0, but you can add SaaS Protection to seats as described in Exploring Seat Management features.
-
-        https://saasprotection.datto.com/help/M365/Content/Other_Administrative_Tasks/using-rest-api-saas-protection.htm?Highlight=api
-        https://saasprotection.datto.com/help/Google/Content/Other_Administrative_Tasks/using-rest-api-saasP-GW.htm?Highlight=seats
+        Endpoint : PUT /v1/saas/{saasCustomerId}/{externalSubscriptionId}/bulkSeatChange
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Set-DattoBCDRSaaSBulkSeatChange.html
-
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Set', SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
-    Param (
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
+    [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
         [ValidateNotNullOrEmpty()]
-        [int]$SaasCustomerId,
+        [int64]$SaasCustomerId,
 
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
+        [Parameter(Mandatory = $true, Position = 1, ValueFromPipelineByPropertyName = $true)]
         [ValidateNotNullOrEmpty()]
         [string]$ExternalSubscriptionId,
 
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
-        [ValidateSet( 'User', 'SharedMailbox', 'SharedDrive', 'Site', 'TeamSite', 'Team', IgnoreCase = $false)]
-        [string]$SeatType,
-
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'Set')]
-        [ValidateSet('License', 'Pause', 'Unlicense', IgnoreCase = $false)]
+        [Parameter(Mandatory = $true)]
+        [Alias('action_type')]
+        [ValidateNotNullOrEmpty()]
+        [ValidateSet('License', 'Unlicense', 'Pause')]
         [string]$ActionType,
 
-        [Parameter(Mandatory = $True, ValueFromPipeline = $True, ValueFromPipelineByPropertyName = $True, ParameterSetName = 'Set')]
+        [Parameter(Mandatory = $true)]
+        [Alias('RemoteId')]
         [ValidateNotNullOrEmpty()]
-        [string[]]$RemoteId
+        [string[]]$Ids,
+
+        [Parameter(Mandatory = $true)]
+        [Alias('seat_type')]
+        [ValidateNotNullOrEmpty()]
+        [ValidateSet('User', 'SharedMailbox', 'Site', 'TeamSite', 'SharedDrive', 'Team')]
+        [string]$SeatType,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -108,22 +88,31 @@ function Set-DattoBCDRSaaSBulkSeatChange {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/saas/$SaasCustomerId/$ExternalSubscriptionId/bulkSeatChange"
+        $HasData = $false
+        $RequestData = @{}
 
-        $Data = @{
-            seat_type   = $SeatType
-            action_type = $ActionType
-            ids         = $RemoteId
+        $ResourceUri = "/v1/saas/$([System.Uri]::EscapeDataString($SaasCustomerId))/$([System.Uri]::EscapeDataString($ExternalSubscriptionId))/bulkSeatChange"
+        $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'SaasCustomerId', 'ExternalSubscriptionId', 'ActionType', 'Ids', 'SeatType'
+        if ($PSBoundParameters.ContainsKey('ActionType')) { $HasData = $true; $RequestData['action_type'] = $ActionType }
+        if ($PSBoundParameters.ContainsKey('Ids')) { $HasData = $true; $RequestData['ids'] = $Ids }
+        if ($PSBoundParameters.ContainsKey('SeatType')) { $HasData = $true; $RequestData['seat_type'] = $SeatType }
+
+        $InvokeParams = @{
+            Method      = 'PUT'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            Raw         = $Raw
         }
+        if ($HasData) { $InvokeParams.Data = $RequestData }
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        if ($PSCmdlet.ShouldProcess("SaasCustomerId: [ $SaasCustomerId ], ExternalSubscriptionId: [ $ExternalSubscriptionId, $remoteId ]", "ActionType: [ $ActionType $SeatType ]")) {
-            Invoke-DattoBCDRRequest -Method PUT -ResourceUri $ResourceUri -Data $Data
+        if ($PSCmdlet.ShouldProcess($ResourceUri, "$FunctionName (PUT)")) {
+            return Invoke-DattoBCDRRequest @InvokeParams
         }
 
     }
 
     end {}
+
 }

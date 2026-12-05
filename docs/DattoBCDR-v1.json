@@ -1,0 +1,2945 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "REST API - Documentation",
+    "description": "### **Authentication**\nThe Datto REST API uses\n[basic authentication](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication#Basic_authentication_scheme),\nwith your public key acting as username and your secret key acting as password.\n\nThe following JavaScript shows how to generate an authentication header:\n```\nvar username = \"PUBLIC_KEY\";\nvar password = \"SECRET_KEY\";\nconsole.log(\"Authorization: Basic \" + btoa(username + \":\" + password));\n```\n\nThe rate limit for the Datto REST API is 10K per hour per organization.  The following response headers are used to\nindicate the remaining number of invocations.\n| Header | Detail |\n|------- | ------- |\n| X-API-Limit-Remaining | The remaining api-budget. |\n| X-API-Limit-Resets | Unix epoch timestamp for when the api-budget will be reset. |\n| X-API-Limit-Cost | The amount that the api-budget is reduced by for this request. |",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.datto.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "BCDR",
+      "description": "Business Continuity and Disaster Recovery"
+    },
+    {
+      "name": "Reporting"
+    },
+    {
+      "name": "SaaS Protection"
+    },
+    {
+      "name": "Direct-to-Cloud",
+      "description": "Datto Endpoint Backup, Datto Endpoint Backup for PCs,  Datto Endpoint Backup with Disaster Recovery,  and Datto Backup for Microsoft Azure\n"
+    }
+  ],
+  "paths": {
+    "/v1/bcdr/agent": {
+      "get": {
+        "summary": "Returns a list of your clients (organizations) and their respective agents.",
+        "description": "Results are filtered if your API key is restricted to an organization.",
+        "operationId": "v1GetAgents",
+        "tags": [
+          "BCDR"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched clients and agents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "clients": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BcdrClient"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device": {
+      "get": {
+        "summary": "Returns a list of your devices.",
+        "description": "Results are filtered if your API key is restricted to an organization.",
+        "operationId": "v1GetDevices",
+        "tags": [
+          "BCDR"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          },
+          {
+            "name": "showHiddenDevices",
+            "in": "query",
+            "description": "Whether hidden devices should be included in your results",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "showChildResellerDevices",
+            "in": "query",
+            "description": "Whether child reseller devices should be included in your results",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched devices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Device"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}": {
+      "get": {
+        "summary": "Get device information by serial number.",
+        "description": "If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetDevice",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Device"
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ],
+                  "properties": {
+                    "agents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "os": {
+                            "type": "string"
+                          },
+                          "wasOffloadedOnSupernode": {
+                            "type": "boolean"
+                          },
+                          "hardDrives": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "usedSpace": {
+                                  "$ref": "#/components/schemas/Storage"
+                                },
+                                "totalSpace": {
+                                  "$ref": "#/components/schemas/Storage"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "shares": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "alerts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Alert"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}/vm-restores": {
+      "get": {
+        "summary": "Get device VM restores by serial number.",
+        "description": "If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetDeviceRestores",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched device restores",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeviceVMRestore"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}/asset": {
+      "get": {
+        "summary": "Get assets (agents and shares) for a given device.",
+        "description": "If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetAssets",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched device assets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/DeviceAsset"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "pagination": {
+                          "$ref": "#/components/schemas/Pagination"
+                        },
+                        "items": {
+                          "$ref": "#/components/schemas/DeviceAsset"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}/asset/{volumeName}": {
+      "get": {
+        "summary": "Get an asset(s)(agent or share) for a specific volume on a device.",
+        "description": "If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          },
+          {
+            "name": "volumeName",
+            "in": "path",
+            "description": "Name of the protected volume. (The content of the 'volume' field when calling `/v1/bcdr/device/{serialNumber}/asset`)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetAssetByVolume",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched device asset(s)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/DeviceAsset"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "$ref": "#/components/schemas/DeviceAsset"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}/asset/{volumeName}/screenshot/latest": {
+      "get": {
+        "summary": "Get the latest screenshot binary image data for a specific volume on a device.",
+        "description": "Returns the binary image data (PNG format) of the latest screenshot for the specified device and volume. If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          },
+          {
+            "name": "volumeName",
+            "in": "path",
+            "description": "Name of the protected volume. (The content of the 'volume' field when calling `/v1/bcdr/device/{serialNumber}/asset`)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetDeviceAssetScreenshotLatest",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched screenshot image",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}/asset/share": {
+      "get": {
+        "summary": "Get shares for a given device.",
+        "description": "If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetShares",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched device shares",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeviceAsset"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "pagination": {
+                          "$ref": "#/components/schemas/Pagination"
+                        },
+                        "items": {
+                          "$ref": "#/components/schemas/DeviceAsset"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}/asset/agent": {
+      "get": {
+        "summary": "Get agents for a given device.",
+        "description": "If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetAgentsForDevice",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched device agents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeviceAsset"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "pagination": {
+                          "$ref": "#/components/schemas/Pagination"
+                        },
+                        "items": {
+                          "$ref": "#/components/schemas/DeviceAsset"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/bcdr/device/{serialNumber}/alert": {
+      "get": {
+        "summary": "Get alerts for a given device.",
+        "description": "If your API key is restricted to an organization, the device must belong to it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/serialNumber"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          }
+        ],
+        "tags": [
+          "BCDR"
+        ],
+        "operationId": "v1GetDeviceAlerts",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched device alerts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Alert"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/report/activity-log": {
+      "get": {
+        "summary": "Gets a filtered list of activity logs ordered by date.",
+        "description": "Results are filtered if your API key is restricted to an organization.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/clientName"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          },
+          {
+            "$ref": "#/components/parameters/since"
+          },
+          {
+            "$ref": "#/components/parameters/sinceUnits"
+          },
+          {
+            "$ref": "#/components/parameters/target"
+          },
+          {
+            "$ref": "#/components/parameters/targetType"
+          },
+          {
+            "$ref": "#/components/parameters/user"
+          }
+        ],
+        "tags": [
+          "Reporting"
+        ],
+        "operationId": "v1GetActivityLog",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched activity logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ActivityLog"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/saas/domains": {
+      "get": {
+        "summary": "Get SaaS Protection data about what domains are being protected.",
+        "description": "Results are filtered if your API key is restricted to an organization.",
+        "tags": [
+          "SaaS Protection"
+        ],
+        "operationId": "v1GetSaaSDomainData",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched SaaS Protection domain data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SaasDomain"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/saas/{saasCustomerId}/seats": {
+      "get": {
+        "summary": "Get SaaS Protection seats data for the given customer.",
+        "description": "If your API key is restricted to an organization, the SaaS Protection customer must belong to it.",
+        "tags": [
+          "SaaS Protection"
+        ],
+        "operationId": "v1GetSaaSSeatsData",
+        "parameters": [
+          {
+            "name": "saasCustomerId",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the SaaS Protection customer",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "seatType",
+            "in": "query",
+            "description": "Type of a seat or comma-separate list of seat types to filter for in the query",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "User",
+                  "Site",
+                  "TeamSite",
+                  "SharedMailbox",
+                  "Team",
+                  "SharedDrive"
+                ]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched SaaS Protection seats data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SaasSeat"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/saas/{saasCustomerId}/applications": {
+      "get": {
+        "summary": "Get SaaS Protection backup data for the given customer.",
+        "description": "If your API key is restricted to an organization, the SaaS Protection customer must belong to it.",
+        "tags": [
+          "SaaS Protection"
+        ],
+        "operationId": "v1GetSaaSBackupData",
+        "parameters": [
+          {
+            "name": "saasCustomerId",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the SaaS Protection customer",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "daysUntil",
+            "in": "query",
+            "description": "Days until the report should be generated",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched SaaS Protection backup data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SaasBackup"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/saas/{saasCustomerId}/{externalSubscriptionId}/bulkSeatChange": {
+      "put": {
+        "summary": "Bulk seats assignment.",
+        "description": "If your API key is restricted to an organization, the SaaS Protection customer must belong to it.",
+        "tags": [
+          "SaaS Protection"
+        ],
+        "operationId": "v1BulkSeatAssignment",
+        "parameters": [
+          {
+            "name": "saasCustomerId",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the desired SaaS Protection customer",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "externalSubscriptionId",
+            "required": true,
+            "in": "path",
+            "description": "The external subscription ID of the desired customer",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "seat_type",
+                  "action_type",
+                  "ids"
+                ],
+                "properties": {
+                  "seat_type": {
+                    "type": "string",
+                    "enum": [
+                      "User",
+                      "SharedMailbox",
+                      "Site",
+                      "TeamSite",
+                      "SharedDrive",
+                      "Team"
+                    ]
+                  },
+                  "action_type": {
+                    "type": "string",
+                    "enum": [
+                      "License",
+                      "Unlicense",
+                      "Pause"
+                    ]
+                  },
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully assigned seats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkSeatAssignment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/AuthorizationInvalid"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/dtc/assets": {
+      "get": {
+        "summary": "Get details for direct-to-cloud assets.",
+        "description": "Results are filtered if your API key is restricted to an organization.",
+        "tags": [
+          "Direct-to-Cloud"
+        ],
+        "operationId": "v1DTCAssets",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": false,
+            "in": "query",
+            "description": "The ID of the client to filter by",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched direct-to-cloud agents data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DTCAssetsData"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccessDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/dtc/{clientId}/assets": {
+      "get": {
+        "summary": "Get all direct-to-cloud assets for a specified client.",
+        "tags": [
+          "Direct-to-Cloud"
+        ],
+        "operationId": "v1DTCAllAssetDetails",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the client",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/perPage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched direct-to-cloud asset details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DTCAssetsData"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccessDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/dtc/{clientId}/assets/{assetUuid}": {
+      "get": {
+        "summary": "Get further details for a specific direct-to-cloud asset.",
+        "tags": [
+          "Direct-to-Cloud"
+        ],
+        "operationId": "v1DTCAssetDetails",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the client",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assetUuid",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the asset",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched direct-to-cloud asset details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DTCAssetDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccessDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/dtc/{clientId}/assets/{assetUuid}/screenshot/latest": {
+      "get": {
+        "summary": "Get the latest screenshot binary image data for a specific direct-to-cloud asset.",
+        "description": "Returns the binary image data (JPEG format) of the latest screenshot for the specified client and asset.",
+        "tags": [
+          "Direct-to-Cloud"
+        ],
+        "operationId": "v1DTCAssetScreenshotLatest",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the client",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "assetUuid",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the asset",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched screenshot image",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/dtc/agent/{agentUuid}/bandwidth": {
+      "put": {
+        "summary": "Update the bandwidth settings for a single direct-to-cloud agent.",
+        "tags": [
+          "Direct-to-Cloud"
+        ],
+        "operationId": "v1DTCAgentBandwidth",
+        "parameters": [
+          {
+            "name": "agentUuid",
+            "required": true,
+            "in": "path",
+            "description": "The UUID of the agent",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BandwidthSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bandwidth settings updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BandwidthSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/dtc/rmm-templates": {
+      "get": {
+        "summary": "Get RMM templates.",
+        "tags": [
+          "Direct-to-Cloud"
+        ],
+        "operationId": "v1DTCRMMTemplate",
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "query",
+            "description": "client ID to specify by",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched RMM templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RMMTemplates"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccessDenied"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/dtc/storage-pool": {
+      "get": {
+        "summary": "Get storage pool usage by pool name.",
+        "tags": [
+          "Direct-to-Cloud"
+        ],
+        "operationId": "v1DTCStoragePool",
+        "responses": {
+          "200": {
+            "description": "Successfully fetched storage pool data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StoragePool"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "basicAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "basicAuth": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    },
+    "parameters": {
+      "page": {
+        "name": "_page",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "default": 1
+        }
+      },
+      "perPage": {
+        "name": "_perPage",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "default": 25
+        }
+      },
+      "serialNumber": {
+        "name": "serialNumber",
+        "in": "path",
+        "description": "Device's serial number",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "targetType": {
+        "name": "targetType",
+        "in": "query",
+        "description": "The type of target for which to find activity logs",
+        "example": "bcdr-device",
+        "schema": {
+          "type": "string",
+          "nullable": false
+        }
+      },
+      "target": {
+        "name": "target",
+        "in": "query",
+        "description": "A comma-separated array of targetType:targetId tuples",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "example": "bcdr-device:ABC123ABC1"
+          },
+          "nullable": false
+        }
+      },
+      "user": {
+        "name": "user",
+        "in": "query",
+        "description": "A username with which to do a partial/prefix match",
+        "example": "serg",
+        "schema": {
+          "type": "string",
+          "nullable": false
+        }
+      },
+      "clientName": {
+        "name": "clientName",
+        "in": "query",
+        "description": "A client name with which to do a partial/prefix match",
+        "example": "Pruden",
+        "schema": {
+          "type": "string",
+          "nullable": false
+        }
+      },
+      "since": {
+        "name": "since",
+        "in": "query",
+        "description": "The number of days (unless overridden with sinceUnits), up until now, for which to produce logs",
+        "example": 5,
+        "schema": {
+          "type": "integer",
+          "nullable": false,
+          "default": 1
+        }
+      },
+      "sinceUnits": {
+        "name": "sinceUnits",
+        "in": "query",
+        "description": "The units to use for the since filter",
+        "example": "days",
+        "schema": {
+          "type": "string",
+          "nullable": false,
+          "enum": [
+            "days",
+            "hours",
+            "minutes"
+          ],
+          "default": "days"
+        }
+      }
+    },
+    "schemas": {
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "perPage": {
+            "type": "integer",
+            "example": 25
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          },
+          "count": {
+            "type": "integer",
+            "example": 25
+          }
+        }
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "serialNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The device's hostname"
+          },
+          "region": {
+            "type": "object",
+            "description": "The physical region where a device is located",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "A string representation of the data center's location"
+              },
+              "provider": {
+                "type": "string",
+                "default": null,
+                "nullable": true,
+                "enum": [
+                  "azure"
+                ]
+              }
+            },
+            "nullable": true
+          },
+          "model": {
+            "type": "string"
+          },
+          "lastSeenDate": {
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Organization ID, if applicable"
+          },
+          "clientCompanyName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The client company, if applicable (Deprecated, use organizationName instead)"
+          },
+          "organizationName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Organization name, if applicable"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "servicePlan": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationDate": {
+            "type": "string"
+          },
+          "servicePeriod": {
+            "type": "string",
+            "description": "When a service period is not applicable, this will be a blank string"
+          },
+          "warrantyExpire": {
+            "type": "string",
+            "description": "When warranty expiration is not applicable, this will be a blank string"
+          },
+          "localStorageUsed": {
+            "$ref": "#/components/schemas/Storage",
+            "nullable": true
+          },
+          "localStorageAvailable": {
+            "$ref": "#/components/schemas/Storage",
+            "nullable": true
+          },
+          "offsiteStorageUsed": {
+            "$ref": "#/components/schemas/Storage",
+            "nullable": true
+          },
+          "totalManagedDisk": {
+            "$ref": "#/components/schemas/Storage",
+            "nullable": true
+          },
+          "protectedSpace": {
+            "$ref": "#/components/schemas/Storage",
+            "nullable": true
+          },
+          "internalIP": {
+            "type": "string"
+          },
+          "activeTickets": {
+            "type": "integer"
+          },
+          "resellerCompanyName": {
+            "type": "string",
+            "description": "Company name of the reseller assigned to the device"
+          },
+          "agentCount": {
+            "type": "integer"
+          },
+          "shareCount": {
+            "type": "integer"
+          },
+          "alertCount": {
+            "type": "integer",
+            "description": "The number of device alerts triggered in the past 24 hours",
+            "example": 5
+          },
+          "uptime": {
+            "type": "integer",
+            "description": "The current uptime of this device, in seconds"
+          },
+          "remoteWebUrl": {
+            "type": "string",
+            "description": "A link with which to initiate a remote web connection to the device (requires Datto Portal sign-in)"
+          }
+        }
+      },
+      "ProtectedMachine": {
+        "type": "object",
+        "properties": {
+          "mac": {
+            "type": "string",
+            "description": "The MAC of the primary network interface",
+            "example": "ab12ab12ab",
+            "nullable": true
+          },
+          "serial": {
+            "type": "string",
+            "description": "A unique identifier for the protected machine, obtained from the operating system",
+            "example": "9720-1807-8521-4505-3017-3245-81",
+            "nullable": true
+          }
+        }
+      },
+      "DeviceAsset": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "test-host"
+          },
+          "assetId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12345
+          },
+          "volId": {
+            "type": "integer",
+            "nullable": false,
+            "example": 12345
+          },
+          "volume": {
+            "type": "string",
+            "nullable": true,
+            "example": "4b65219643aa4bc78e359928ead7fab5",
+            "description": "Also known as AssetUUID"
+          },
+          "localIp": {
+            "type": "string",
+            "nullable": true,
+            "example": "10.10.100.1",
+            "format": "ipv4"
+          },
+          "os": {
+            "type": "string",
+            "nullable": true,
+            "example": "Windows 10"
+          },
+          "protectedVolumesCount": {
+            "type": "integer",
+            "example": 5
+          },
+          "unprotectedVolumesCount": {
+            "type": "integer",
+            "example": 5
+          },
+          "protectedVolumeNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unprotectedVolumeNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "agentVersion": {
+            "type": "string",
+            "example": "2.5.0.0"
+          },
+          "isPaused": {
+            "type": "boolean",
+            "example": false
+          },
+          "isArchived": {
+            "type": "boolean",
+            "example": false
+          },
+          "latestOffsite": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1584817262
+          },
+          "localSnapshots": {
+            "type": "integer",
+            "example": 5
+          },
+          "lastSnapshot": {
+            "type": "integer",
+            "example": 1584817262
+          },
+          "lastScreenshotAttempt": {
+            "type": "integer",
+            "example": 1584817262
+          },
+          "lastScreenshotAttemptStatus": {
+            "type": "boolean",
+            "example": true
+          },
+          "lastScreenshotUrl": {
+            "type": "string",
+            "example": "https://device.dattobackup.com/sirisReporting/image/latest/abcdefabcdefabcdef.png?cb=1234576",
+            "description": "The URL for the last screenshot verification image - will be blank string if non-existent. The cb query part is a cache-buster, and may be ignored as required."
+          },
+          "fqdn": {
+            "type": "string",
+            "nullable": true,
+            "example": "test-host"
+          },
+          "backups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Snapshot"
+            }
+          },
+          "protectedMachine": {
+            "$ref": "#/components/schemas/ProtectedMachine",
+            "nullable": true
+          }
+        }
+      },
+      "DeviceVMRestore": {
+        "type": "object",
+        "properties": {
+          "restoreId": {
+            "type": "number",
+            "example": 123
+          },
+          "assetId": {
+            "type": "number",
+            "nullable": true,
+            "example": 123
+          },
+          "cpuCount": {
+            "type": "number",
+            "example": 2
+          },
+          "ramSize": {
+            "type": "number",
+            "example": 2048
+          },
+          "socketCount": {
+            "type": "number",
+            "example": 1
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "networkName": {
+            "type": "string",
+            "nullable": true
+          },
+          "storageBus": {
+            "type": "string",
+            "enum": [
+              "ide",
+              "sata",
+              "scsi",
+              "virtio"
+            ]
+          },
+          "modelType": {
+            "type": "string"
+          },
+          "macAddress": {
+            "type": "string"
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "description": "Represents an individual backup taken for an asset (agent or share) and verification checks performed after that backup was taken",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "example": "2020-04-29T14:01:03+00:00"
+          },
+          "backup": {
+            "$ref": "#/components/schemas/Backup"
+          },
+          "localVerification": {
+            "$ref": "#/components/schemas/LocalVerification"
+          },
+          "advancedVerification": {
+            "$ref": "#/components/schemas/AdvancedVerification"
+          }
+        }
+      },
+      "Backup": {
+        "type": "object",
+        "description": "Represents a backup taken for an asset (agent or share)",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalUsedStorage": {
+            "description": "Total used space in MiB allocated for this asset (agent or share) on the device after this particular backup",
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "LocalVerification": {
+        "type": "object",
+        "description": "Represents a series of local verification checks performed by an agent after a backup",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalVerificationError"
+            }
+          }
+        }
+      },
+      "AdvancedVerification": {
+        "type": "object",
+        "description": "Represents a series of Advanced Verified checks, (i.e. Screenshot Verification) performed by an agent after a backup",
+        "properties": {
+          "screenshotVerification": {
+            "$ref": "#/components/schemas/ScreenshotVerification"
+          }
+        }
+      },
+      "ScreenshotVerification": {
+        "type": "object",
+        "description": "Represents a screenshot verification object, part of the advanced verification status, indicating whether it succeeded or failed, and its corresponding image url.",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "nullable": false
+          }
+        }
+      },
+      "LocalVerificationError": {
+        "type": "object",
+        "description": "Represents an error that occurred during a local verification check.",
+        "properties": {
+          "errorType": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "Device Not Seen Alert"
+          },
+          "threshold": {
+            "type": "integer",
+            "example": 60
+          },
+          "unit": {
+            "type": "string",
+            "example": "Minutes"
+          },
+          "dateTriggered": {
+            "type": "string",
+            "description": "String in ISO-8601 format representing the date and time the alert was triggered. The last portion (ie '+00:00') is the UTC offset.",
+            "example": "2018-08-28T19:00:16+00:00"
+          },
+          "dateSent": {
+            "type": "string",
+            "description": "String in ISO-8601 format representing the date and time the alert was sent. The last portion (ie '+00:00') is the UTC offset.",
+            "example": "2018-08-28T19:00:16+00:00"
+          }
+        }
+      },
+      "Storage": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer"
+          },
+          "units": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ActivityLog": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "String in ISO-8601 format representing the date and time the event occurred",
+            "example": "2018-08-28T19:00:16+00:00"
+          },
+          "requestId": {
+            "type": "string",
+            "description": "An identifier for the process session that included this event; this can be used to aid further investigation with Datto",
+            "example": "device-web.123555-2343"
+          },
+          "targetType": {
+            "type": "string",
+            "description": "The type of the target of an event, such as the device being acted on",
+            "example": "bcdr-device"
+          },
+          "targetId": {
+            "type": "string",
+            "description": "The identifier of the target, considered unique when used in conjunction with targetType",
+            "example": "A56E78CC098A"
+          },
+          "targetDisplayName": {
+            "type": "string",
+            "description": "The display name of the subject",
+            "example": "WIN-SRV-03"
+          },
+          "clientName": {
+            "type": "string",
+            "description": "The name of the affected client, if applicable",
+            "nullable": true,
+            "example": "Pawnee City"
+          },
+          "interface": {
+            "type": "string",
+            "description": "The interface through which the user acted",
+            "example": "Portal"
+          },
+          "user": {
+            "type": "string",
+            "description": "The user performing the action creating this event",
+            "example": "testsubj@example.com"
+          },
+          "userRoles": {
+            "description": "An array of roles assigned to the user",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "security"
+            }
+          },
+          "ipAddress": {
+            "type": "string",
+            "description": "IP address of the user triggering this event",
+            "example": "192.168.0.1"
+          },
+          "action": {
+            "type": "string",
+            "description": "A consistent classification of the type of event represented",
+            "example": "protectedSystem.deleted"
+          },
+          "messageEN": {
+            "type": "string",
+            "description": "An English description of the type of event represented",
+            "example": "Agent xyx123 was removed from the device"
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Whether the triggering action was considered a success",
+            "example": true
+          }
+        }
+      },
+      "BcdrAgent": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "example": "93bd4bcf0739462890b2cafcab477bde",
+            "description": "Long, unique id for the agent"
+          },
+          "shortCode": {
+            "type": "string",
+            "example": "WXMBFACFE",
+            "description": "Shortcode for the agent"
+          },
+          "type": {
+            "type": "string",
+            "example": "cc4pc",
+            "description": "The type of agent. This is limited to `cc4pc` for now"
+          },
+          "hostname": {
+            "type": "string",
+            "example": "frontDeskPc",
+            "description": "Hostname for the snapshot"
+          },
+          "lastSnapshot": {
+            "type": "integer",
+            "example": 1640098562,
+            "description": "Time of the last snapshot, in epoch time"
+          },
+          "lastScreenshot": {
+            "type": "integer",
+            "example": 1640098562,
+            "description": "Time of the last screenshot, in epoch time"
+          },
+          "screenshotSuccess": {
+            "type": "boolean",
+            "example": true,
+            "description": "Time of the last snapshot, in epoch time"
+          },
+          "protectedMachine": {
+            "$ref": "#/components/schemas/ProtectedMachine",
+            "nullable": true
+          }
+        }
+      },
+      "BcdrClient": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12345
+          },
+          "organizationName": {
+            "type": "string",
+            "example": "BillyRays Dentistry and Tattoos"
+          },
+          "clientName": {
+            "type": "string",
+            "example": "BillyRays Dentistry and Tattoos",
+            "description": "Client name (Deprecated, use organizationName instead)"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BcdrAgent"
+            }
+          }
+        }
+      },
+      "SaasProtection": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "example": "John Doe",
+            "description": "Customer name"
+          },
+          "protectedDomainName": {
+            "type": "string",
+            "example": "backupifydevman6",
+            "description": "The domain name"
+          },
+          "productType": {
+            "type": "string",
+            "example": "Office365",
+            "description": "The product type"
+          },
+          "externalSubscriptionId": {
+            "type": "string",
+            "example": "Classic:Office365:123456",
+            "description": "The external subscription id"
+          },
+          "retentionType": {
+            "type": "string",
+            "example": "TBR",
+            "description": "The retention type"
+          },
+          "backupSuccessRate": {
+            "type": "number",
+            "example": 79.78,
+            "description": "Percentage of services backed up within the last 24 hours"
+          },
+          "totalProtectedBytes": {
+            "type": "integer",
+            "example": 123456789,
+            "description": "Total protected bytes"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaasService"
+            }
+          },
+          "seatUsages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaasSeatUsage"
+            }
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaasSeat"
+            }
+          }
+        }
+      },
+      "SaasSeatUsage": {
+        "type": "object",
+        "properties": {
+          "seatType": {
+            "type": "string",
+            "example": "User",
+            "description": "The seat type"
+          },
+          "active": {
+            "type": "integer",
+            "example": 89,
+            "description": "Number of active seats"
+          },
+          "paused": {
+            "type": "integer",
+            "example": 10,
+            "description": "Number of paused seats"
+          },
+          "archived": {
+            "type": "integer",
+            "example": 1,
+            "description": "Number of archived seats"
+          },
+          "unprotected": {
+            "type": "integer",
+            "example": 0,
+            "description": "Number of unprotected seats"
+          },
+          "autoAdd": {
+            "type": "string",
+            "example": "On",
+            "description": "Seats are automatically added, On|Off"
+          }
+        }
+      },
+      "SaasService": {
+        "type": "object",
+        "properties": {
+          "appType": {
+            "type": "string",
+            "example": "Office365Exchange"
+          },
+          "backupHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupHistoryItem"
+            }
+          },
+          "lastFullyProtectedTime": {
+            "type": "string",
+            "example": "1688546431064",
+            "description": "Last fully protected time, timestamp"
+          },
+          "uningestedServiceCount": {
+            "type": "integer",
+            "example": 0,
+            "description": "Number of uningested services"
+          },
+          "usedBytes": {
+            "type": "integer",
+            "example": 123456789,
+            "description": "Used bytes"
+          }
+        }
+      },
+      "BackupStats": {
+        "type": "object",
+        "properties": {
+          "activeServicesCount": {
+            "type": "integer",
+            "example": 89,
+            "description": "Number of active services for domain"
+          },
+          "activeServicesWithRecentBackupCount": {
+            "type": "integer",
+            "example": 71,
+            "description": "Number of active services for the domain that have been backed up within the last 24 hours"
+          },
+          "backupPercentage": {
+            "type": "number",
+            "example": 79.78,
+            "description": "Percentage of services backed up within the last 24 hours"
+          }
+        }
+      },
+      "SaasDomain": {
+        "type": "object",
+        "properties": {
+          "backupStats": {
+            "$ref": "#/components/schemas/BackupStats"
+          },
+          "domain": {
+            "type": "string",
+            "example": "backupifydevman6",
+            "description": "The domain name"
+          },
+          "saasCustomerId": {
+            "type": "integer",
+            "example": 53124,
+            "description": "Identifier for the customer in SaaS Protection"
+          },
+          "saasCustomerName": {
+            "type": "string",
+            "example": "Integrity Health",
+            "description": "Customer name in SaaS Protection"
+          },
+          "organizationId": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12345,
+            "description": "The organization id, if applicable"
+          },
+          "organizationName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The organization, if applicable"
+          },
+          "seatsUsed": {
+            "type": "integer",
+            "example": 15,
+            "description": "The number of license seats being used by this customer for this domain"
+          },
+          "productType": {
+            "type": "string",
+            "example": "Office365",
+            "description": "The product that is being used for the domain"
+          },
+          "externalSubscriptionId": {
+            "type": "string",
+            "example": "Classic:Office365:123456",
+            "description": "The external subscription id"
+          },
+          "retentionType": {
+            "type": "string",
+            "example": "ICR",
+            "description": "The retention type of the license"
+          }
+        }
+      },
+      "SaasSeat": {
+        "type": "object",
+        "properties": {
+          "mainId": {
+            "type": "string",
+            "example": "johnnyrose@backupifydevman6.onmicrosoft.com",
+            "description": "The entity being protected"
+          },
+          "name": {
+            "type": "string",
+            "example": "Johnny Rose",
+            "description": "Name of the seat"
+          },
+          "seatType": {
+            "type": "string",
+            "example": "User",
+            "description": "The seat type"
+          },
+          "seatState": {
+            "type": "string",
+            "example": "Active",
+            "description": "Active status of the seat"
+          },
+          "billable": {
+            "type": "string",
+            "example": "1",
+            "description": "Indicator for whether the seat is billable or not"
+          },
+          "dateAdded": {
+            "type": "string",
+            "example": "2022-04-26T16:43:05+00:00",
+            "description": "Timestamp for when the seat was added"
+          },
+          "remoteId": {
+            "type": "string",
+            "example": "12345221-d561-11ee-9645-abcdef123456",
+            "description": "Remote ID from Microsoft or Google"
+          }
+        }
+      },
+      "BulkSeatAssignment": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "example": "CsvSeatChange",
+            "description": "The action that provided for bulk seat assignment"
+          },
+          "appType": {
+            "type": "string",
+            "example": "Global",
+            "description": "application type"
+          },
+          "customerId": {
+            "type": "integer",
+            "example": 5,
+            "description": "The customer id on node"
+          },
+          "id": {
+            "type": "integer",
+            "example": 1693493442398,
+            "description": "The id of request on Lego Node API"
+          },
+          "status": {
+            "type": "string",
+            "example": "started",
+            "description": "the status of the assignment"
+          }
+        }
+      },
+      "BackupHistoryItem": {
+        "type": "object",
+        "properties": {
+          "activeServiceCount": {
+            "type": "integer"
+          },
+          "activeServiceWithBackupCount": {
+            "type": "integer"
+          },
+          "activeServiceWithPerfectBackupCount": {
+            "type": "integer"
+          },
+          "endTime": {
+            "type": "number",
+            "description": "Epoch Unix Timestamp"
+          },
+          "startTime": {
+            "type": "number",
+            "description": "Epoch Unix Timestamp"
+          },
+          "status": {
+            "type": "string",
+            "example": "Perfect",
+            "description": "Incomplete|Imperfect|Perfect"
+          },
+          "timeWindow": {
+            "type": "string",
+            "example": "Between2dAnd3d",
+            "description": "Between0dAnd1d ... Between9dAnd10d"
+          },
+          "totalServiceCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "AppTypeItem": {
+        "type": "object",
+        "properties": {
+          "appType": {
+            "type": "string"
+          },
+          "backupHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupHistoryItem"
+            }
+          }
+        }
+      },
+      "BackupReportSuiteItem": {
+        "type": "object",
+        "properties": {
+          "suiteType": {
+            "type": "string"
+          },
+          "appTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppTypeItem"
+            }
+          }
+        }
+      },
+      "BackupReportItem": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "description": "SaaS customer id"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Test Customer"
+          },
+          "suites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupReportSuiteItem"
+            }
+          },
+          "usedBytes": {
+            "type": "integer",
+            "example": 5555555555
+          }
+        }
+      },
+      "SaasBackup": {
+        "type": "object",
+        "properties": {
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupReportItem"
+            }
+          }
+        }
+      },
+      "CustomerBackupStats": {
+        "type": "object",
+        "properties": {
+          "backupStatusLastSevenDays": {
+            "$ref": "#/components/schemas/BackupStatusLastSevenDays"
+          },
+          "backupStatusLastSevenDaysTotal": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "lastBackups": {
+            "$ref": "#/components/schemas/LastBackups"
+          },
+          "numberOfStandardLicensesTotal": {
+            "type": "integer"
+          },
+          "numberOfUsers": {
+            "type": "integer"
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "SYD",
+              "TOR",
+              "GER",
+              "USE1",
+              "UK",
+              "SGP"
+            ]
+          },
+          "storageInformation": {
+            "type": "object",
+            "properties": {
+              "protectedBytes": {
+                "type": "integer"
+              },
+              "usedBytes": {
+                "type": "integer"
+              }
+            }
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "tenantName": {
+            "type": "string"
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupStatsUserItem"
+            }
+          }
+        }
+      },
+      "BackupStatusLastSevenDays": {
+        "type": "object",
+        "properties": {
+          "totalForCalendar": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForContact": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForDrive": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForMail": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForSharePoint": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForSites": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForTeams": {
+            "$ref": "#/components/schemas/StatusEnum"
+          }
+        }
+      },
+      "UserBackupStatusLastSevenDays": {
+        "type": "object",
+        "properties": {
+          "totalForCalendar": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForContact": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForDrive": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "totalForMail": {
+            "$ref": "#/components/schemas/StatusEnum"
+          }
+        }
+      },
+      "LastBackups": {
+        "type": "object",
+        "properties": {
+          "calendar": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "domainBackups": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "drive": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "mail": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "sharePoint": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "sites": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "teams": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          }
+        }
+      },
+      "UserLastBackups": {
+        "type": "object",
+        "properties": {
+          "lastForCalendar": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "lastForContact": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "lastForDrive": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "lastForMail": {
+            "$ref": "#/components/schemas/StatusEnum"
+          }
+        }
+      },
+      "StatusEnum": {
+        "type": "string",
+        "enum": [
+          "SUCCESS",
+          "FAILED"
+        ]
+      },
+      "CustomerBackupStatsItem": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "problemsCount": {
+              "type": "integer"
+            },
+            "status": {
+              "$ref": "#/components/schemas/StatusEnum"
+            },
+            "timestamp": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "BackupStatsUserItem": {
+        "type": "object",
+        "properties": {
+          "backupStatusLastSevenDays": {
+            "$ref": "#/components/schemas/UserBackupStatusLastSevenDays"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastBackupStatus": {
+            "$ref": "#/components/schemas/UserLastBackups"
+          },
+          "lastBackupStatusSevenDaysTotal": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "lastBackupStatusTotal": {
+            "$ref": "#/components/schemas/StatusEnum"
+          },
+          "lastBackupTimestamp": {
+            "$ref": "#/components/schemas/LastBackupTimestamp"
+          },
+          "lastBackupTimestampTotal": {
+            "type": "integer"
+          },
+          "lastBackupsStatusTotal": {
+            "$ref": "#/components/schemas/CustomerBackupStatsItem"
+          },
+          "storageInformation": {
+            "$ref": "#/components/schemas/StorageInformation"
+          }
+        }
+      },
+      "LastBackupTimestamp": {
+        "type": "object",
+        "properties": {
+          "lastCalendarBackupTimestamp": {
+            "type": "integer"
+          },
+          "lastContactBackupTimestamp": {
+            "type": "integer"
+          },
+          "lastDriveBackupTimestamp": {
+            "type": "integer"
+          },
+          "lastMailBackupTimestamp": {
+            "type": "integer"
+          }
+        }
+      },
+      "StorageInformation": {
+        "type": "object",
+        "properties": {
+          "protectedBytes": {
+            "type": "integer"
+          },
+          "protectedCalendarBytes": {
+            "type": "integer"
+          },
+          "protectedContactBytes": {
+            "type": "integer"
+          },
+          "protectedDriveBytes": {
+            "type": "integer"
+          },
+          "protectedMailBytes": {
+            "type": "integer"
+          },
+          "usedBytes": {
+            "type": "integer"
+          },
+          "usedCalendarBytes": {
+            "type": "integer"
+          },
+          "usedContactBytes": {
+            "type": "integer"
+          },
+          "usedDriveBytes": {
+            "type": "integer"
+          },
+          "usedMailBytes": {
+            "type": "integer"
+          }
+        }
+      },
+      "Last10Backups": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "timestamp": {
+              "type": "integer"
+            },
+            "backupStatus": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "screenshotSuccess": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "DTCAssetsData": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "screenshotSuccess": {
+            "type": "boolean"
+          },
+          "organizationId": {
+            "type": "integer"
+          },
+          "organizationName": {
+            "type": "string"
+          },
+          "resellerId": {
+            "type": "integer"
+          },
+          "backupState": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "lastScreenshotUrl": {
+            "type": "string"
+          },
+          "assetUuid": {
+            "type": "string"
+          },
+          "lastBackup": {
+            "type": "integer"
+          },
+          "last10Backups": {
+            "$ref": "#/components/schemas/Last10Backups"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "macAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalIp": {
+            "type": "string"
+          },
+          "smbiosVendor": {
+            "type": "string",
+            "nullable": true
+          },
+          "smbiosName": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentCode": {
+            "type": "string"
+          },
+          "protectedVolume": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "DTCAssetDetails": {
+        "type": "object",
+        "properties": {
+          "lastCheckin": {
+            "type": "integer"
+          },
+          "lastScreenshot": {
+            "type": "integer"
+          },
+          "subscription": {
+            "type": "string"
+          },
+          "assetUuid": {
+            "type": "string"
+          },
+          "lastBackup": {
+            "type": "integer"
+          },
+          "last10Backups": {
+            "$ref": "#/components/schemas/Last10Backups"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "macAddress": {
+            "type": "string"
+          },
+          "externalIp": {
+            "type": "string"
+          },
+          "smbiosVendor": {
+            "type": "string"
+          },
+          "smbiosName": {
+            "type": "string"
+          },
+          "agentCode": {
+            "type": "string"
+          },
+          "protectedVolume": {
+            "type": "integer"
+          }
+        }
+      },
+      "RMMTemplates": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "tokenUuid": {
+            "type": "string"
+          },
+          "resellerId": {
+            "type": "integer"
+          },
+          "clientId": {
+            "type": "integer"
+          },
+          "regionId": {
+            "type": "integer"
+          },
+          "subscriptionUuid": {
+            "type": "string"
+          },
+          "createDate": {
+            "type": "string"
+          },
+          "expireDate": {
+            "type": "string"
+          },
+          "lastUsed": {
+            "type": "string"
+          },
+          "timesUsed": {
+            "type": "integer"
+          },
+          "cumulativeTimesUsed": {
+            "type": "integer"
+          },
+          "lastRotationDate": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "essentialsSubsciptionId": {
+            "type": "integer"
+          }
+        }
+      },
+      "BandwidthSettingsRequest": {
+        "properties": {
+          "pauseWhileMetered": {
+            "type": "boolean",
+            "example": false
+          },
+          "maximumBandwidthInBits": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5242880
+          },
+          "maximumThrottledBandwidthInBits": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5242880
+          }
+        }
+      },
+      "BandwidthSettingsResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BandwidthSettingsRequest"
+          }
+        ],
+        "properties": {
+          "agentUuid": {
+            "type": "string",
+            "format": "uuid",
+            "example": "deadbeef-dead-beef-dead-beefdeadbeef"
+          }
+        }
+      },
+      "StoragePool": {
+        "type": "object",
+        "properties": {
+          "poolName": {
+            "type": "string",
+            "example": "backupEssentials"
+          },
+          "availableStorage": {
+            "type": "number",
+            "format": "float",
+            "example": "100"
+          },
+          "usedStorage": {
+            "type": "number",
+            "format": "float",
+            "example": "50"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Invalid authentication information was sent",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "AuthorizationInvalid": {
+        "description": "Invalid authentication information was sent",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "AccessDenied": {
+        "description": "The request was refused due to insufficient permissions",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Item(s) could not be found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "An error occurred while processing your request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "An invalid request was sent",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "The upstream server sent an invalid response",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "GatewayTimeout": {
+        "description": "The upstream server timed out.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,25 +1,25 @@
 function Remove-DattoBCDRBaseURI {
 <#
     .SYNOPSIS
-        Removes the Datto base URI global variable
+        Removes the Datto BCDR base URI global variable
 
     .DESCRIPTION
-        The Remove-DattoBCDRBaseURI cmdlet removes the Datto
-        base URI global variable
+        The Remove-DattoBCDRBaseURI cmdlet removes the Datto BCDR base URI from
+        the global variable
 
     .EXAMPLE
         Remove-DattoBCDRBaseURI
 
-        Removes the Datto base URI global variable
+        Removes the Datto BCDR base URI value from the global variable
 
     .NOTES
-        N\A
+        N/A
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Remove-DattoBCDRBaseURI.html
 #>
 
-    [cmdletbinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'None')]
+    [CmdletBinding(DefaultParameterSetName = 'Destroy', SupportsShouldProcess, ConfirmImpact = 'None')]
     Param ()
 
     begin {}
@@ -31,9 +31,10 @@ function Remove-DattoBCDRBaseURI {
             $true   {
                 if ($PSCmdlet.ShouldProcess('DattoBCDRModuleBaseUri')) {
                     Remove-Variable -Name "DattoBCDRModuleBaseUri" -Scope Global -Force
+                    Remove-Variable -Name "DattoBCDRModuleBaseUriComplete" -Scope Global -Force
                 }
             }
-            $false  { Write-Warning "The DattoBCDR base URI variable is not set. Nothing to remove" }
+            $false  { Write-Warning "The Datto BCDR base URI variable is not set. Nothing to remove" }
 
         }
 

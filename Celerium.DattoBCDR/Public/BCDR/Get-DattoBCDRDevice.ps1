@@ -1,99 +1,103 @@
 function Get-DattoBCDRDevice {
 <#
     .SYNOPSIS
-        Gets Datto BCDR devices from the the Datto API
+        Returns a list of your devices / Get device information by serial number
 
     .DESCRIPTION
-        The Get-DattoBCDRDevice cmdlet gets can get a one or more
-        Datto BCDR devices
+        Parameter set [ List ] - The Get-DattoBCDRDevice cmdlet invokes the GET method of the /v1/bcdr/device endpoint (Returns a list of your devices)
 
-    .PARAMETER SerialNumber
-        BCDR serial number to return data for
+        Results are filtered if your API key is restricted to an organization.
 
-        The parameter is mandatory if you want to get a specific device
+        Parameter set [ ById ] - The Get-DattoBCDRDevice cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber} endpoint (Get device information by serial number)
 
-    .PARAMETER ShowHiddenDevices
-        Whether hidden devices should be included in your results
+        If your API key is restricted to an organization, the device must belong to it.
 
-        Acceptable values are:
-            '0', '1'
+    .PARAMETER Page
+        Defines the page number to return
 
-        By default '1' is returned by the API which shows hidden devices
+        Default value: 1
+
+    .PARAMETER PerPage
+        Defines the number of items to return with each page
+
+        Default value: 25
 
     .PARAMETER ShowChildResellerDevices
         Whether child reseller devices should be included in your results
 
-        Acceptable values are:
-            '0', '1'
+    .PARAMETER ShowHiddenDevices
+        Whether hidden devices should be included in your results
 
-        By default '1' is returned by the API which shows child reseller devices
-
-    .PARAMETER Page
-        Page number to return
-
-    .PARAMETER PerPage
-        Amount of items to return with each Page
+    .PARAMETER SerialNumber
+        Device's serial number
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PerPage to limit the number of
-        sequential requests to the API
+        When PerPage is not defined 500 items are requested with each page
+
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
         Get-DattoBCDRDevice
 
-        Gets BCDR devices with any hidden or child reseller devices
+        Returns the result of the /v1/bcdr/device endpoint
 
     .EXAMPLE
-        Get-DattoBCDRDevice -ShowHiddenDevices 0 -ShowChildResellerDevices 0
+        Get-DattoBCDRDevice -Page 2 -PerPage 10
 
-        Gets BCDR devices without any hidden or child reseller devices
+        Returns the second page of 10 items from the /v1/bcdr/device endpoint
 
     .EXAMPLE
-        Get-DattoBCDRDevice -Page 2 -PageSize 10
+        Get-DattoBCDRDevice -AllResults
 
-        Gets the first 10 Datto BCDR devices from the second Page
-        Hidden and child reseller devices will be included
+        Returns every item from the /v1/bcdr/device endpoint by requesting every page of the results
+
+    .EXAMPLE
+        Get-DattoBCDRDevice -SerialNumber 'ABC123ABC1'
+
+        Returns the result of the /v1/bcdr/device/{serialNumber} endpoint
 
     .NOTES
-        N/A
+        Endpoint : GET /v1/bcdr/device
+        Endpoint : GET /v1/bcdr/device/{serialNumber}
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRDevice.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'IndexByDevice')]
+    [CmdletBinding(DefaultParameterSetName = 'List')]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true, ParameterSetName = 'ById')]
         [ValidateNotNullOrEmpty()]
         [string]$SerialNumber,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateSet('0','1')]
-        [string]$ShowHiddenDevices,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateSet('0','1')]
-        [string]$ShowChildResellerDevices,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$PerPage,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$ShowChildResellerDevices,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$PerPage,
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [int64]$ShowHiddenDevices,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false, ParameterSetName = 'List')]
+        [switch]$AllResults,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -101,28 +105,29 @@ function Get-DattoBCDRDevice {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        switch ( [bool]$SerialNumber ) {
-            $true   { $ResourceUri = "/bcdr/device/$SerialNumber" }
-            $false  { $ResourceUri = "/bcdr/device" }
+        switch ($PSCmdlet.ParameterSetName) {
+            'ById' {
+                $ResourceUri = "/v1/bcdr/device/$([System.Uri]::EscapeDataString($SerialNumber))"
+                $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'SerialNumber'
+            }
+            default {
+                $ResourceUri = "/v1/bcdr/device"
+                $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -NameMap @{ 'Page' = '_page'; 'PerPage' = '_perPage' }
+                if ($AllResults -and -not $PSBoundParameters.ContainsKey('PerPage')) { $UriParameters['_perPage'] = 500 }
+            }
         }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -eq 'Index') {
-            if ($Page)                      { $UriParameters['_page']                       = $Page }
-            if ($PerPage)                   { $UriParameters['_perPage']                    = $PerPage }
-            if ($ShowHiddenDevices)         { $UriParameters['showHiddenDevices']           = $ShowHiddenDevices }
-            if ($ShowChildResellerDevices)  { $UriParameters['showChildResellerDevices']    = $ShowChildResellerDevices }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 

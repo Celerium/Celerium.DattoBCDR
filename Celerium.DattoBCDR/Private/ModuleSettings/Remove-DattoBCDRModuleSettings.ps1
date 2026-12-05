@@ -1,23 +1,23 @@
 function Remove-DattoBCDRModuleSettings {
 <#
     .SYNOPSIS
-        Removes the stored Datto configuration folder
+        Removes the stored DattoBCDR configuration folder
 
     .DESCRIPTION
-        The Remove-DattoBCDRModuleSettings cmdlet removes the Datto folder and its files
-        This cmdlet also has the option to remove sensitive Datto variables as well
+        The Remove-DattoBCDRModuleSettings cmdlet removes the DattoBCDR folder and its files
+        This cmdlet also has the option to remove sensitive DattoBCDR variables as well
 
         By default configuration files are stored in the following location and will be removed:
             $env:USERPROFILE\Celerium.DattoBCDR
 
-    .PARAMETER DattoBCDRConfPath
-        Define the location of the Datto configuration folder
+    .PARAMETER DattoBCDRConfigPath
+        Define the location of the DattoBCDR configuration folder
 
         By default the configuration folder is located at:
             $env:USERPROFILE\Celerium.DattoBCDR
 
     .PARAMETER AndVariables
-        Define if sensitive Datto variables should be removed as well
+        Define if sensitive DattoBCDR variables should be removed as well
 
         By default the variables are not removed
 
@@ -26,20 +26,20 @@ function Remove-DattoBCDRModuleSettings {
 
         Checks to see if the default configuration folder exists and removes it if it does
 
-        The default location of the Datto configuration folder is:
+        The default location of the DattoBCDR configuration folder is:
             $env:USERPROFILE\Celerium.DattoBCDR
 
     .EXAMPLE
-        Remove-DattoBCDRModuleSettings -DattoBCDRConfPath C:\Celerium.DattoBCDR -AndVariables
+        Remove-DattoBCDRModuleSettings -DattoBCDRConfigPath C:\Celerium.DattoBCDR -AndVariables
 
         Checks to see if the defined configuration folder exists and removes it if it does
-        If sensitive Datto variables exist then they are removed as well
+        If sensitive DattoBCDR variables exist then they are removed as well
 
-        The location of the Datto configuration folder in this example is:
+        The location of the DattoBCDR configuration folder in this example is:
             C:\Celerium.DattoBCDR
 
     .NOTES
-        N\A
+        N/A
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Remove-DattoBCDRModuleSettings.html
@@ -47,10 +47,11 @@ function Remove-DattoBCDRModuleSettings {
 
     [CmdletBinding(DefaultParameterSetName = 'Destroy',SupportsShouldProcess, ConfirmImpact = 'None')]
     Param (
-        [Parameter(ParameterSetName = 'Set')]
-        [string]$DattoBCDRConfPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop'){"Celerium.DattoBCDR"}else{".Celerium.DattoBCDR"}) ),
+        [Parameter()]
+        [Alias('DattoBCDRConfPath')]
+        [string]$DattoBCDRConfigPath = $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.DattoBCDR"}else{".Celerium.DattoBCDR"}) ),
 
-        [Parameter(ParameterSetName = 'Set')]
+        [Parameter()]
         [switch]$AndVariables
     )
 
@@ -58,25 +59,29 @@ function Remove-DattoBCDRModuleSettings {
 
     process {
 
-        if (Test-Path $DattoBCDRConfPath) {
+        if(Test-Path $DattoBCDRConfigPath)  {
 
-            Remove-Item -Path $DattoBCDRConfPath -Recurse -Force -WhatIf:$WhatIfPreference
+            Remove-Item -Path $DattoBCDRConfigPath -Recurse -Force -WhatIf:$WhatIfPreference
 
             If ($AndVariables) {
                 Remove-DattoBCDRAPIKey
                 Remove-DattoBCDRBaseURI
             }
 
-            if (!(Test-Path $DattoBCDRConfPath)) {
-                Write-Output "The Celerium.DattoBCDR configuration folder has been removed successfully from [ $DattoBCDRConfPath ]"
-            }
-            else {
-                Write-Error "The Celerium.DattoBCDR configuration folder could not be removed from [ $DattoBCDRConfPath ]"
+            if ($WhatIfPreference -eq $false) {
+
+                if (!(Test-Path $DattoBCDRConfigPath)) {
+                    Write-Output "The Celerium.DattoBCDR configuration folder has been removed successfully from [ $DattoBCDRConfigPath ]"
+                }
+                else {
+                    Write-Error "The Celerium.DattoBCDR configuration folder could not be removed from [ $DattoBCDRConfigPath ]"
+                }
+
             }
 
         }
         else {
-            Write-Warning "No configuration folder found at [ $DattoBCDRConfPath ]"
+            Write-Warning "No configuration folder found at [ $DattoBCDRConfigPath ]"
         }
 
     }

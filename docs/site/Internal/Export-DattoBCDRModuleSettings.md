@@ -1,100 +1,135 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Export-DattoBCDRModuleSettings.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Export-DattoBCDRModuleSettings.html
-parent: GET
-schema: 2.0.0
+parent: PUT
+PlatyPS schema version: 2024-05-01
 title: Export-DattoBCDRModuleSettings
 ---
 
 # Export-DattoBCDRModuleSettings
 
 ## SYNOPSIS
-Exports the Datto BaseURI, API, & JSON configuration information to file
+
+Exports the DattoBCDR BaseURI, API, & JSON configuration information to file
 
 ## SYNTAX
 
-```powershell
-Export-DattoBCDRModuleSettings [-DattoBCDRConfPath <String>] [-DattoBCDRConfFile <String>] [<CommonParameters>]
+### Set (Default)
+
+```
+Export-DattoBCDRModuleSettings [[-DattoBCDRConfigPath] <string>] [[-DattoBCDRConfigFile] <string>]
 ```
 
-## DESCRIPTION
-The Export-DattoBCDRModuleSettings cmdlet exports the Datto BaseURI, API, & JSON configuration information to file
+## ALIASES
 
-Making use of PowerShell's System.Security.SecureString type, exporting module settings encrypts your API key in a format
+This cmdlet has the following aliases,
+  - None
+
+## DESCRIPTION
+
+The Export-DattoBCDRModuleSettings cmdlet exports the DattoBCDR BaseURI, API, & JSON configuration information to file
+
+Making use of PowerShell's System.Security.SecureString type, exporting module settings encrypts your API secret key in a format
 that can only be unencrypted with the your Windows account as this encryption is tied to your user principal
 This means that you cannot copy your configuration file to another computer or user account and expect it to work
+
+On Linux & macOS the SecureString is NOT encrypted, it is recommended to use the DATTOBCDR_BASE_URI,
+DATTOBCDR_API_KEY_PUBLIC, & DATTOBCDR_API_KEY_SECRET environment variables or a secret store instead
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Export-DattoBCDRModuleSettings
 ```
 
 Validates that the BaseURI, API, and JSON depth are set then exports their values
-to the current user's Datto configuration file located at:
+to the current user's DattoBCDR configuration file located at:
     $env:USERPROFILE\Celerium.DattoBCDR\config.psd1
 
 ### EXAMPLE 2
+
 ```powershell
-Export-DattoBCDRModuleSettings -DattoBCDRConfPath C:\Celerium.DattoBCDR -DattoBCDRConfFile MyConfig.psd1
+Export-DattoBCDRModuleSettings -DattoBCDRConfigPath C:\Celerium.DattoBCDR -DattoBCDRConfigFile MyConfig.psd1
 ```
 
 Validates that the BaseURI, API, and JSON depth are set then exports their values
-to the current user's Datto configuration file located at:
+to the current user's DattoBCDR configuration file located at:
     C:\Celerium.DattoBCDR\MyConfig.psd1
 
 ## PARAMETERS
 
-### -DattoBCDRConfPath
-Define the location to store the Datto configuration file
+### -DattoBCDRConfigFile
 
-By default the configuration file is stored in the following location:
-    $env:USERPROFILE\Celerium.DattoBCDR
-
-```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop'){"Celerium.DattoBCDR"}else{".Celerium.DattoBCDR"}) )
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -DattoBCDRConfFile
-Define the name of the Datto configuration file
+Define the name of the DattoBCDR configuration file
 
 By default the configuration file is named:
     config.psd1
 
 ```yaml
-Type: String
-Parameter Sets: (All)
+Type: System.String
+DefaultValue: config.psd1
+SupportsWildcards: false
 Aliases:
+- DattoBCDRConfFile
+ParameterSets:
+- Name: (All)
+  Position: 1
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: Config.psd1
-Accept pipeline input: False
-Accept wildcard characters: False
+### -DattoBCDRConfigPath
+
+Define the location to store the DattoBCDR configuration file
+
+By default the configuration file is stored in the following location:
+    $env:USERPROFILE\Celerium.DattoBCDR
+
+```yaml
+Type: System.String
+DefaultValue: $(Join-Path -Path $home -ChildPath $(if ($IsWindows -or $PSEdition -eq 'Desktop') {"Celerium.DattoBCDR"}else{".Celerium.DattoBCDR"}) )
+SupportsWildcards: false
+Aliases:
+- DattoBCDRConfPath
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Export-DattoBCDRModuleSettings.html](https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Export-DattoBCDRModuleSettings.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Export-DattoBCDRModuleSettings.html)

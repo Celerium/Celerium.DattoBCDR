@@ -1,99 +1,149 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Add-DattoBCDRBaseURI.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Add-DattoBCDRBaseURI.html
-parent: POST
-schema: 2.0.0
+parent: PUT
+PlatyPS schema version: 2024-05-01
 title: Add-DattoBCDRBaseURI
 ---
 
 # Add-DattoBCDRBaseURI
 
 ## SYNOPSIS
-Sets the base URI for the Datto API connection
+
+Sets the base URI for the Datto BCDR API connection
 
 ## SYNTAX
 
-```powershell
-Add-DattoBCDRBaseURI [[-BaseUri] <String>] [[-DataCenter] <String>] [<CommonParameters>]
+### CustomUri (Default)
+
+```
+Add-DattoBCDRBaseURI [[-BaseURI] <string>]
 ```
 
+### DataCenter
+
+```
+Add-DattoBCDRBaseURI -DataCenter <string>
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - Set-DattoBCDRBaseURI
+
 ## DESCRIPTION
-The Add-DattoBCDRBaseURI cmdlet sets the base URI which is
-later used to construct the full URI for all API calls
+
+The Add-DattoBCDRBaseURI cmdlet sets the base URI which is used
+to construct the full URI for all API calls
+
+Only the scheme and host of the URL are kept, the API paths such as
+/v1/bcdr/device are added by each function.
+This means an older base URI
+such as https://api.datto.com/v1 is also accepted
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Add-DattoBCDRBaseURI
 ```
 
-The default base URI will use https://api.datto.com/v1
+The base URI will use https://api.datto.com
 
 ### EXAMPLE 2
+
 ```powershell
 Add-DattoBCDRBaseURI -DataCenter US
 ```
 
-The default base URI will use https://api.datto.com/v1
+The base URI will use https://api.datto.com
 
 ### EXAMPLE 3
+
 ```powershell
-Add-DattoBCDRBaseURI -BaseUri http://myapi.gateway.celerium.org
+'https://myapi.gateway.celerium.org' | Add-DattoBCDRBaseURI
 ```
 
-A custom API gateway of http://myapi.gateway.celerium.org will be used
-for all API calls to Datto's API
+The base URI is passed in from the pipeline and will use https://myapi.gateway.celerium.org
 
 ## PARAMETERS
 
-### -BaseUri
-Define the base URI for the Datto API connection using Datto's URI or a custom URI
+### -BaseURI
+
+Sets the base URI for the Datto BCDR API connection
+
+The URL must use https
+
+Default value: https://api.datto.com
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 1
-Default value: Https://api.datto.com/v1
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: https://api.datto.com
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: CustomUri
+  Position: 0
+  IsRequired: false
+  ValueFromPipeline: true
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -DataCenter
-Datto's URI connection point that can be one of the predefined data centers
 
-The accepted values for this parameter are:
-\[ US \]
-    US = https://api.datto.com/v1
+Defines the data center to use, which sets a predefined base URI
+
+Allowed values:
+'US'
+
+US = https://api.datto.com
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: 2
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: DataCenter
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Add-DattoBCDRBaseURI.html](https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Add-DattoBCDRBaseURI.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Add-DattoBCDRBaseURI.html)

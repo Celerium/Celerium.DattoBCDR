@@ -1,50 +1,96 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: Internal
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Get-DattoBCDRBaseURI.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Get-DattoBCDRBaseURI.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRBaseURI
 ---
 
 # Get-DattoBCDRBaseURI
 
 ## SYNOPSIS
-Shows the Datto base URI global variable
+
+Shows the Datto BCDR base URI
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRBaseURI [<CommonParameters>]
+### Index (Default)
+
+```
+Get-DattoBCDRBaseURI [-AndApiUri]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoBCDRBaseURI cmdlet shows the Datto
-base URI global variable value
+
+The Get-DattoBCDRBaseURI cmdlet shows the DattoBCDR base URI from
+the global variable
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-DattoBCDRBaseURI
 ```
 
-Shows the Datto base URI global variable value
+Shows the Datto BCDR base URI value defined in the global variable
+
+### EXAMPLE 2
+
+```powershell
+Get-DattoBCDRBaseURI -AndApiUri
+```
+
+Shows the Datto BCDR base URI value with the default API path defined in the global variable
 
 ## PARAMETERS
 
+### -AndApiUri
+
+Also include the default API path (/v1)
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+N/A
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Get-DattoBCDRBaseURI.html](https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Get-DattoBCDRBaseURI.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/Internal/Get-DattoBCDRBaseURI.html)

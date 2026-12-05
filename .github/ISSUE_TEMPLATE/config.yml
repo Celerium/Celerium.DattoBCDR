@@ -1,11 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Project Documentation
+  - name: Project documentation
     url: https://celerium.github.io/Celerium.DattoBCDR/
-    about: Read through the generated documentation
-  - name: Vendor Documentation
-    url: https://github.com/Celerium
-    about: Read through the vendors documentation
-  - name: Celerium.org
+    about: Browse the project's guides and reference documentation
+  - name: Vendor documentation
+    url: https://continuity.datto.com/help/Content/kb/DBMA/KB400000010980.htm
+    about: Browse the vendor's API documentation
+  - name: Website
     url: https://celerium.org
-    about: Website were I publish more information related to this project
+    about: Check my website

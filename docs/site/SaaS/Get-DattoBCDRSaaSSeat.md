@@ -1,83 +1,139 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: SaaS
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSSeat.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSSeat.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRSaaSSeat
 ---
 
 # Get-DattoBCDRSaaSSeat
 
 ## SYNOPSIS
-Get Datto SaaS protection seats for a given customer
+
+Get SaaS Protection seats data for the given customer
 
 ## SYNTAX
 
-```powershell
-Get-DattoBCDRSaaSSeat -SaasCustomerId <Int32> [-SeatType <String>] [<CommonParameters>]
+### __AllParameterSets
+
+```
+Get-DattoBCDRSaaSSeat [-SaasCustomerId] <long> [-SeatType <string[]>] [-Raw]
 ```
 
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
+
 ## DESCRIPTION
-The Get-DattoBCDRSeat cmdlet gets Datto SaaS protection seats
-for a given customer
+
+The Get-DattoBCDRSaaSSeat cmdlet invokes the GET method of the /v1/saas/{saasCustomerId}/seats endpoint (Get SaaS Protection seats data for the given customer)
+
+If your API key is restricted to an organization, the SaaS Protection customer must belong to it.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
-Get-DattoBCDRSeat -SaasCustomerId "123456"
+Get-DattoBCDRSaaSSeat -SaasCustomerId 12345
 ```
 
-Gets the Datto SaaS protection seats from the define customer id
+Returns the result of the /v1/saas/{saasCustomerId}/seats endpoint
 
 ## PARAMETERS
 
-### -SaasCustomerId
-Defines the id of the Datto SaaS organization
+### -Raw
+
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: Int32
-Parameter Sets: (All)
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: True
-Position: Named
-Default value: 0
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
+### -SaasCustomerId
+
+The ID of the SaaS Protection customer
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases:
+- Id
+ParameterSets:
+- Name: (All)
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -SeatType
-Type of seat to return
+
+Type of a seat or comma-separate list of seat types to filter for in the query
 
 Allowed values:
 'User', 'Site', 'TeamSite', 'SharedMailbox', 'Team', 'SharedDrive'
 
 ```yaml
-Type: String
-Parameter Sets: (All)
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.String[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.Int64
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N\A
+
+Endpoint : GET /v1/saas/{saasCustomerId}/seats
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSSeat.html](https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSSeat.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/SaaS/Get-DattoBCDRSaaSSeat.html)

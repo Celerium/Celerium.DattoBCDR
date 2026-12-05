@@ -1,67 +1,65 @@
 function Get-DattoBCDRAlert {
 <#
     .SYNOPSIS
-        Gets Datto BCDR alerts for a given device
+        Get alerts for a given device
 
     .DESCRIPTION
-        The Get-DattoBCDRAlert cmdlet gets Datto BCDR alerts for a given device
+        The Get-DattoBCDRAlert cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber}/alert endpoint (Get alerts for a given device)
+
+        If your API key is restricted to an organization, the device must belong to it.
 
     .PARAMETER SerialNumber
-        BCDR serial number to return data for
+        Device's serial number
 
     .PARAMETER Page
-        Page number to return
+        Defines the page number to return
 
-    .PARAMETER PerPage
-        Amount of items to return with each Page
+        Default value: 1
 
     .PARAMETER AllResults
-        Returns all items from an endpoint
+        Returns all items from the endpoint by requesting every page of the results
 
-        This can be used in unison with -PerPage to limit the number of
-        sequential requests to the API
-
-    .EXAMPLE
-        Get-DattoBCDRAlert -SerialNumber "12345678"
-
-        Gets the Datto BCDR with the defined SerialNumber and returns any alerts
+    .PARAMETER Raw
+        Returns the full API response (pagination & data) instead of only the data
 
     .EXAMPLE
-        Get-DattoBCDRAlert -SerialNumber "12345678" -Page 2 -PageSize 10
+        Get-DattoBCDRAlert -SerialNumber 'ABC123ABC1'
 
-        Gets the Datto BCDR with the defined SerialNumber
-        with the first 10 alerts from the 2nd Page of results
+        Returns the result of the /v1/bcdr/device/{serialNumber}/alert endpoint
+
+    .EXAMPLE
+        Get-DattoBCDRAlert -SerialNumber 'ABC123ABC1' -AllResults
+
+        Returns every item from the /v1/bcdr/device/{serialNumber}/alert endpoint by requesting every page of the results
 
     .NOTES
-        N\A
+        Endpoint : GET /v1/bcdr/device/{serialNumber}/alert
 
     .LINK
         https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRAlert.html
 #>
 
-    [CmdletBinding(DefaultParameterSetName = 'Index')]
-    Param (
-        [Parameter(Mandatory = $true, ValueFromPipeline = $true, ParameterSetName = 'Index')]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipelineByPropertyName = $true)]
         [ValidateNotNullOrEmpty()]
         [string]$SerialNumber,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$Page,
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(1, [int64]::MaxValue)]
+        [int64]$Page,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Index')]
-        [ValidateRange(1, [int]::MaxValue)]
-        [int]$PerPage,
+        [Parameter(Mandatory = $false)]
+        [switch]$AllResults,
 
-        [Parameter( Mandatory = $false, ParameterSetName = 'Index')]
-        [switch]$AllResults
+        [Parameter(Mandatory = $false)]
+        [switch]$Raw
     )
 
     begin {
 
-        $FunctionName       = $MyInvocation.InvocationName
-        $ParameterName      = $functionName + '_Parameters'      -replace '-','_'
-        $QueryParameterName = $functionName + '_ParametersQuery' -replace '-','_'
+        $FunctionName   = $MyInvocation.InvocationName
+        $ParameterName  = $FunctionName + '_Parameters' -replace '-','_'
 
     }
 
@@ -69,23 +67,20 @@ function Get-DattoBCDRAlert {
 
         Write-Verbose "[ $FunctionName ] - Running the [ $($PSCmdlet.ParameterSetName) ] parameterSet"
 
-        $ResourceUri = "/bcdr/device/$SerialNumber/alert"
+        $ResourceUri = "/v1/bcdr/device/$([System.Uri]::EscapeDataString($SerialNumber))/alert"
+        $UriParameters = Get-DattoBCDRUriParameter -BoundParameter $PSBoundParameters -Exclude 'SerialNumber' -NameMap @{ 'Page' = '_page' }
 
-        $UriParameters = @{}
-
-        #Region     [ Parameter Translation ]
-
-        if ($PSCmdlet.ParameterSetName -like 'Index*') {
-            if ($Page)      { $UriParameters['_page']       = $Page }
-            if ($PerPage)   { $UriParameters['_perPage']    = $PerPage }
+        $InvokeParams = @{
+            Method      = 'GET'
+            ResourceURI = $ResourceUri
+            UriFilter   = $UriParameters
+            AllResults  = $AllResults
+            Raw         = $Raw
         }
 
-        #EndRegion  [ Parameter Translation ]
+        Set-Variable -Name $ParameterName -Value $InvokeParams -Scope Global -Force -Confirm:$false -WhatIf:$false
 
-        Set-Variable -Name $ParameterName -Value $PSBoundParameters -Scope Global -Force -Confirm:$false
-        Set-Variable -Name $QueryParameterName -Value $UriParameters -Scope Global -Force -Confirm:$false
-
-        Invoke-DattoBCDRRequest -Method GET -ResourceUri $ResourceUri -UriFilter $UriParameters -AllResults:$AllResults
+        return Invoke-DattoBCDRRequest @InvokeParams
 
     }
 

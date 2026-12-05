@@ -1,177 +1,261 @@
 ---
-external help file: Celerium.DattoBCDR-help.xml
+document type: cmdlet
+external help file: Celerium.DattoBCDR-Help.xml
 grand_parent: BCDR
+HelpUri: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRDevice.html
+Locale: en-US
 Module Name: Celerium.DattoBCDR
-online version: https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRDevice.html
 parent: GET
-schema: 2.0.0
+PlatyPS schema version: 2024-05-01
 title: Get-DattoBCDRDevice
 ---
 
 # Get-DattoBCDRDevice
 
 ## SYNOPSIS
-Gets Datto BCDR devices from the the Datto API
+
+Returns a list of your devices / Get device information by serial number
 
 ## SYNTAX
 
-### Index (Default)
-```powershell
-Get-DattoBCDRDevice [-ShowHiddenDevices <String>] [-ShowChildResellerDevices <String>] [-Page <Int32>]
- [-PerPage <Int32>] [-AllResults] [<CommonParameters>]
+### List (Default)
+
+```
+Get-DattoBCDRDevice [-Page <long>] [-PerPage <long>] [-ShowChildResellerDevices <long>]
+ [-ShowHiddenDevices <long>] [-AllResults] [-Raw]
 ```
 
-### IndexByDevice
-```powershell
-Get-DattoBCDRDevice -SerialNumber <String> [<CommonParameters>]
+### ById
+
 ```
+Get-DattoBCDRDevice [-SerialNumber] <string> [-Raw]
+```
+
+## ALIASES
+
+This cmdlet has the following aliases,
+  - None
 
 ## DESCRIPTION
-The Get-DattoBCDRDevice cmdlet gets can get a one or more
-Datto BCDR devices
+
+Parameter set [ List ] - The Get-DattoBCDRDevice cmdlet invokes the GET method of the /v1/bcdr/device endpoint (Returns a list of your devices)
+
+Results are filtered if your API key is restricted to an organization.
+
+Parameter set [ ById ] - The Get-DattoBCDRDevice cmdlet invokes the GET method of the /v1/bcdr/device/{serialNumber} endpoint (Get device information by serial number)
+
+If your API key is restricted to an organization, the device must belong to it.
 
 ## EXAMPLES
 
 ### EXAMPLE 1
+
 ```powershell
 Get-DattoBCDRDevice
 ```
 
-Gets BCDR devices with any hidden or child reseller devices
+Returns the result of the /v1/bcdr/device endpoint
 
 ### EXAMPLE 2
+
 ```powershell
-Get-DattoBCDRDevice -ShowHiddenDevices 0 -ShowChildResellerDevices 0
+Get-DattoBCDRDevice -Page 2 -PerPage 10
 ```
 
-Gets BCDR devices without any hidden or child reseller devices
+Returns the second page of 10 items from the /v1/bcdr/device endpoint
 
 ### EXAMPLE 3
+
 ```powershell
-Get-DattoBCDRDevice -Page 2 -PageSize 10
+Get-DattoBCDRDevice -AllResults
 ```
 
-Gets the first 10 Datto BCDR devices from the second Page
-Hidden and child reseller devices will be included
+Returns every item from the /v1/bcdr/device endpoint by requesting every page of the results
+
+### EXAMPLE 4
+
+```powershell
+Get-DattoBCDRDevice -SerialNumber 'ABC123ABC1'
+```
+
+Returns the result of the /v1/bcdr/device/{serialNumber} endpoint
 
 ## PARAMETERS
 
-### -SerialNumber
-BCDR serial number to return data for
+### -AllResults
 
-The parameter is mandatory if you want to get a specific device
+Returns all items from the endpoint by requesting every page of the results
 
-```yaml
-Type: String
-Parameter Sets: IndexByDevice
-Aliases:
-
-Required: True
-Position: Named
-Default value: None
-Accept pipeline input: True (ByValue)
-Accept wildcard characters: False
-```
-
-### -ShowHiddenDevices
-Whether hidden devices should be included in your results
-
-Acceptable values are:
-    '0', '1'
-
-By default '1' is returned by the API which shows hidden devices
+When PerPage is not defined 500 items are requested with each page
 
 ```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
-```
-
-### -ShowChildResellerDevices
-Whether child reseller devices should be included in your results
-
-Acceptable values are:
-    '0', '1'
-
-By default '1' is returned by the API which shows child reseller devices
-
-```yaml
-Type: String
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: None
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -Page
-Page number to return
+
+Defines the page number to return
+
+Default value: 1
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### -PerPage
-Amount of items to return with each Page
+
+Defines the number of items to return with each page
+
+Default value: 25
 
 ```yaml
-Type: Int32
-Parameter Sets: Index
-Aliases:
-
-Required: False
-Position: Named
-Default value: 0
-Accept pipeline input: False
-Accept wildcard characters: False
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
-### -AllResults
-Returns all items from an endpoint
+### -Raw
 
-This can be used in unison with -PerPage to limit the number of
-sequential requests to the API
+Returns the full API response (pagination & data) instead of only the data
 
 ```yaml
-Type: SwitchParameter
-Parameter Sets: Index
-Aliases:
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
-Required: False
-Position: Named
-Default value: False
-Accept pipeline input: False
-Accept wildcard characters: False
+### -SerialNumber
+
+Device's serial number
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: ById
+  Position: 0
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: true
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -ShowChildResellerDevices
+
+Whether child reseller devices should be included in your results
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -ShowHiddenDevices
+
+Whether hidden devices should be included in your results
+
+```yaml
+Type: System.Int64
+DefaultValue: 0
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: List
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
 ```
 
 ### CommonParameters
-This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutVariable, -OutBuffer, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](http://go.microsoft.com/fwlink/?LinkID=113216).
+
+This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable,
+-InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable,
+-ProgressAction, -Verbose, -WarningAction, and -WarningVariable. For more information, see
+[about_CommonParameters](https://go.microsoft.com/fwlink/?LinkID=113216).
 
 ## INPUTS
+
+### System.String
+
+{{ Fill in the Description }}
 
 ## OUTPUTS
 
 ## NOTES
-N/A
+
+Endpoint : GET /v1/bcdr/device
+Endpoint : GET /v1/bcdr/device/{serialNumber}
+
 
 ## RELATED LINKS
 
-[https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRDevice.html](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRDevice.html)
-
+- [](https://celerium.github.io/Celerium.DattoBCDR/site/BCDR/Get-DattoBCDRDevice.html)
