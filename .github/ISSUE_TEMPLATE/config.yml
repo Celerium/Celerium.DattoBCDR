@@ -1,11 +1,14 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Project documentation
+  - name: 📖 Project documentation
     url: https://celerium.github.io/Celerium.DattoBCDR/
-    about: Browse the project's guides and reference documentation
-  - name: Vendor documentation
-    url: https://continuity.datto.com/help/Content/kb/DBMA/KB400000010980.htm
-    about: Browse the vendor's API documentation
-  - name: Website
+    about: Guides & the help for every command of Celerium.DattoBCDR
+  - name: 🔌 D
+    url: a
+    about: The documentation of the API or tool that Celerium.DattoBCDR uses
+  - name: 🔌 h
+    url: t
+    about: The documentation of the API or tool that Celerium.DattoBCDR uses
+  - name: 🌐 Celerium website
     url: https://celerium.org
-    about: Check my website
+    about: More PowerShell modules & projects by Celerium
