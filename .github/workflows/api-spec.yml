@@ -1,0 +1,151 @@
+name: APISpec
+
+# Compares the newest committed Datto BCDR OpenAPI spec (docs/DattoBCDR-<version>.json) with the online spec
+#   https://api.datto.com/v1/api/spec/raw (public, published as YAML & converted to JSON with the powershell-yaml module)
+# When they differ the job summary lists the changes, the online spec & a report are uploaded, & the job fails
+# No secrets are used
+# To update the module
+#   1. Run ./build/Get-DattoBCDRSpec.ps1 (or ./build/Compare-DattoBCDRSpec.ps1 -UpdateLocal)
+#   2. Run ./build/New-Command.ps1
+#   3. Review & commit the changes
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  spec:
+    name: Compare the OpenAPI spec
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v7
+
+      - name: Install the prerequisites
+        id: prerequisites
+        run: |
+          try { ./build/Install-Prerequisites.ps1 -Modules 'powershell-yaml' }
+          catch { Set-Content -Path "$env:RUNNER_TEMP/spec-error.txt" -Value $_.Exception.Message -Encoding utf8NoBOM; throw }
+
+      - name: Download the online spec
+        id: download
+        run: |
+          try { $Spec = ./build/Get-DattoBCDRSpec.ps1 -Uri 'https://api.datto.com/v1/api/spec/raw' -OutputPath "$env:RUNNER_TEMP/spec" }
+          catch { Set-Content -Path "$env:RUNNER_TEMP/spec-error.txt" -Value $_.Exception.Message -Encoding utf8NoBOM; throw }
+          "path=$($Spec.Path)" >> $env:GITHUB_OUTPUT
+          "source=$($Spec.Source)" >> $env:GITHUB_OUTPUT
+
+      - name: Compare the specs
+        id: compare
+        env:
+          SPEC_PATH: ${{ steps.download.outputs.path }}
+          SPEC_SOURCE: ${{ steps.download.outputs.source }}
+        run: |
+          $ReportPath = "$env:RUNNER_TEMP/spec/api-spec-report.md"
+          try { $Result = ./build/Compare-DattoBCDRSpec.ps1 -ReferencePath $env:SPEC_PATH }
+          catch { Set-Content -Path "$env:RUNNER_TEMP/spec-error.txt" -Value $_.Exception.Message -Encoding utf8NoBOM; throw }
+
+          $Sections = [ordered]@{
+              'Endpoints added'   = @($Result.AddedEndpoints)
+              'Endpoints removed' = @($Result.RemovedEndpoints)
+              'Endpoints changed' = @($Result.ChangedEndpoints | ForEach-Object { "$($_.Endpoint) ($($_.Changes -join ', '))" })
+              'Schemas added'     = @($Result.AddedSchemas)
+              'Schemas removed'   = @($Result.RemovedSchemas)
+              'Schemas changed'   = @($Result.ChangedSchemas)
+          }
+
+          $Added    = @($Result.AddedEndpoints).Count + @($Result.AddedSchemas).Count
+          $Removed  = @($Result.RemovedEndpoints).Count + @($Result.RemovedSchemas).Count
+          $Modified = @($Result.ChangedEndpoints).Count + @($Result.ChangedSchemas).Count
+
+          $Report = [System.Collections.Generic.List[string]]::new()
+          $LocalName = Split-Path -Path $Result.LocalPath -Leaf
+          $Report.Add('## Datto BCDR API spec comparison')
+          $Report.Add('')
+
+          if ($Result.Identical) { $Report.Add("✅ The local spec ``$LocalName`` is identical to the online spec ($env:SPEC_SOURCE)") }
+          else {
+              $Report.Add("⚠️ The local spec ``$LocalName`` is **different** from the online spec ($env:SPEC_SOURCE) - Added [ $Added ], Removed [ $Removed ], Modified [ $Modified ]")
+              $Report.Add('')
+
+              foreach ($Name in $Sections.Keys) {
+                  $Items = @($Sections[$Name])
+                  if ($Items.Count -eq 0) { continue }
+
+                  $Report.Add("### $Name ($($Items.Count))")
+                  $Report.Add('')
+                  foreach ($Item in ($Items | Select-Object -First 200)) { $Report.Add("- ``$Item``") }
+                  if ($Items.Count -gt 200) { $Report.Add("- ... & $($Items.Count - 200) more") }
+                  $Report.Add('')
+              }
+
+              $Report.Add('### Update the module')
+              $Report.Add('')
+              $Report.Add('1. Run `./build/Get-DattoBCDRSpec.ps1` (or `./build/Compare-DattoBCDRSpec.ps1 -UpdateLocal`)')
+              $Report.Add('2. Run `./build/New-Command.ps1`')
+              $Report.Add('3. Review & commit the changes')
+          }
+
+          Set-Content -Path $ReportPath -Value $Report -Encoding utf8NoBOM
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $Report -Encoding utf8NoBOM
+
+          "different=$((-not $Result.Identical).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "added=$Added" >> $env:GITHUB_OUTPUT
+          "removed=$Removed" >> $env:GITHUB_OUTPUT
+          "modified=$Modified" >> $env:GITHUB_OUTPUT
+          "report=$ReportPath" >> $env:GITHUB_OUTPUT
+
+          if (-not $Result.Identical) { Write-Output "::warning::The online Datto BCDR spec differs from the local spec - Added [ $Added ], Removed [ $Removed ], Modified [ $Modified ]" }
+
+      - name: Upload the online spec & report
+        if: steps.compare.outputs.different == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-spec-report
+          path: |
+            ${{ steps.download.outputs.path }}
+            ${{ steps.compare.outputs.report }}
+          if-no-files-found: error
+
+      - name: Report the failure
+        if: failure() && (steps.checkout.outcome == 'failure' || steps.prerequisites.outcome == 'failure' || steps.download.outcome == 'failure' || steps.compare.outcome == 'failure')
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.checkout.outcome }}
+          PREREQUISITES_OUTCOME: ${{ steps.prerequisites.outcome }}
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
+          COMPARE_OUTCOME: ${{ steps.compare.outcome }}
+        run: |
+          $Stage = if ($env:CHECKOUT_OUTCOME -eq 'failure') { 'Checkout' }
+                   elseif ($env:PREREQUISITES_OUTCOME -eq 'failure') { 'Install the prerequisites' }
+                   elseif ($env:DOWNLOAD_OUTCOME -eq 'failure') { 'Download the online spec' }
+                   else { 'Compare the specs' }
+
+          $Summary = [System.Collections.Generic.List[string]]@(
+              '## ❌ Datto BCDR API spec comparison failed'
+              ''
+              "The step **$Stage** failed & the specs could not be compared"
+              ''
+          )
+
+          $ErrorFile = Join-Path -Path $env:RUNNER_TEMP -ChildPath 'spec-error.txt'
+          if (Test-Path -Path $ErrorFile) {
+              $Summary.AddRange([string[]]@('```text', ((Get-Content -Path $ErrorFile -Raw).Trim() -replace '```', "'''"), '```', ''))
+          }
+          else { $Summary.Add('See the log of the job for the error') }
+
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $Summary -Encoding utf8NoBOM
+
+      - name: Fail when the specs differ
+        if: steps.compare.outputs.different == 'true'
+        run: Write-Output '::error::The local Datto BCDR spec is out of date, see the job summary for the changes'; exit 1

@@ -142,11 +142,11 @@ Write-Output "Start - $(Get-Date -Format yyyy-MM-dd-HH:mm)"
     #Define & create logging location
     Try{
 
-        $Log = "C:\Audits\$ReportFolderName"
+        $Log = (Join-Path -Path 'C:\Audits' -ChildPath $ReportFolderName)
 
         If ($Report -ne 'Console'){
-            $CSVReport  = "$Log\$ScriptName-$FileDate.csv"
-            $HTMLReport = "$Log\$ScriptName-$FileDate.html"
+            $CSVReport  = (Join-Path -Path $Log -ChildPath "$ScriptName-$FileDate.csv")
+            $HTMLReport = (Join-Path -Path $Log -ChildPath "$ScriptName-$FileDate.html")
 
             If ((Test-Path -Path $Log -PathType Container) -eq $false){
                 New-Item -Path $Log -ItemType Directory > $Null
@@ -302,23 +302,23 @@ Write-Output " - (1/3) - $(Get-Date -Format MM-dd-HH:mm) - Getting Datto BCDR's 
         # Build the HTML header
         # This grabs the raw text from files to shorten the amount of lines in the PSScript
         # General idea is that the HTML assets would infrequently be changed once set
-            $Meta = Get-Content -Path "$PSScriptRoot\Assets\Meta.html" -Raw
+            $Meta = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'Meta.html') -Raw
             $Meta = $Meta -replace 'xTITLECHANGEx',"$ScriptName"
-            $CSS = Get-Content -Path "$PSScriptRoot\Assets\Styles.css" -Raw
-            $JavaScript = Get-Content -Path "$PSScriptRoot\Assets\JavaScriptHeader.html" -Raw
+            $CSS = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'Styles.css') -Raw
+            $JavaScript = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'JavaScriptHeader.html') -Raw
             $Head = $Meta + ("<style>`n") + $CSS + ("`n</style>") + $JavaScript
 
         # HTML Body Building Blocks (In order)
-            $TopNav = Get-Content -Path "$PSScriptRoot\Assets\TopBar.html" -Raw
+            $TopNav = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'TopBar.html') -Raw
             $DivMainStart = '<div id="layoutSidenav">'
-            $SideBar = Get-Content -Path "$PSScriptRoot\Assets\SideBar.html" -Raw
+            $SideBar = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'SideBar.html') -Raw
             $SideBar = $SideBar -replace ('xTIMESETx',"$HTMLDate")
             $DivSecondStart = '<div id="layoutSidenav_content">'
-            $PreLoader = Get-Content -Path "$PSScriptRoot\Assets\PreLoader.html" -Raw
+            $PreLoader = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'PreLoader.html') -Raw
             $MainStart = '<main>'
 
         #Base Table Container
-            $BaseTableContainer = Get-Content -Path "$PSScriptRoot\Assets\TableContainer.html" -Raw
+            $BaseTableContainer = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'TableContainer.html') -Raw
 
         #Summary Header
             $SummaryTableContainer = $BaseTableContainer
@@ -327,7 +327,7 @@ Write-Output " - (1/3) - $(Get-Date -Format MM-dd-HH:mm) - Getting Datto BCDR's 
 
         #Summary Cards
         #HTML in Summary.html would be edited depending on the report and summary info you want to show
-            $SummaryCards = Get-Content -Path "$PSScriptRoot\Assets\Summary.html" -Raw
+            $SummaryCards = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'Summary.html') -Raw
             $SummaryCards = $SummaryCards -replace ('xCARD1Valuex',$TotalDevices)
             $SummaryCards = $SummaryCards -replace ('xCARD2Valuex',$DeviceTypes)
             $SummaryCards = $SummaryCards -replace ('xCARD3Valuex',$LocalStorage)
@@ -345,7 +345,7 @@ Write-Output " - (1/3) - $(Get-Date -Format MM-dd-HH:mm) - Getting Datto BCDR's 
         #Ending HTML
             $DivEnd = '</div>'
             $MainEnd = '</main>'
-            $JavaScriptEnd = Get-Content -Path "$PSScriptRoot\Assets\JavaScriptEnd.html" -Raw
+            $JavaScriptEnd = Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'Assets' | Join-Path -ChildPath 'JavaScriptEnd.html') -Raw
 
     #EndRegion [ HTML Report Building Blocks ]
     #Region    [ Example HTML Report Data\Structure ]

@@ -63,7 +63,7 @@
     param(
         [Parameter(Mandatory=$false)]
         [ValidateNotNullOrEmpty()]
-        [string[]]$Modules = @('ModuleBuilder', 'Pester', 'Microsoft.PowerShell.PlatyPS', 'PSScriptAnalyzer', 'powershell-yaml'),
+        [string[]]$Modules = @('ModuleBuilder', 'Pester', 'Microsoft.PowerShell.PlatyPS', 'PSScriptAnalyzer', 'powershell-yaml', 'Microsoft.PowerShell.PSResourceGet'),
 
         [Parameter(Mandatory=$false)]
         [switch]$ForceUpdate
@@ -81,6 +81,7 @@ $StartDate = Get-Date
 
 # Minimum version requirements, the latest version of every module is installed
 #   - Microsoft.PowerShell.PlatyPS replaces the legacy platyPS module
+#   - Microsoft.PowerShell.PSResourceGet is installed side by side with the version bundled with PowerShell
 #   - powershell-yaml converts the YAML OpenAPI spec published by Datto to JSON
 $ModuleRequirements = @{
     'ModuleBuilder'                 = @{ MinimumVersion  = '3.2.18' }
@@ -88,6 +89,7 @@ $ModuleRequirements = @{
     'Microsoft.PowerShell.PlatyPS'  = @{ MinimumVersion  = '1.0.0' }
     'PSScriptAnalyzer'              = @{ MinimumVersion  = '1.25.0' }
     'powershell-yaml'               = @{ MinimumVersion  = '0.4.12' }
+    'Microsoft.PowerShell.PSResourceGet'  = @{ MinimumVersion  = '1.1.0' }
 }
 
 #EndRegion  [ Prerequisites ]

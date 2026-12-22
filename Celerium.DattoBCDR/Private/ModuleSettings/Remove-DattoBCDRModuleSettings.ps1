@@ -61,14 +61,20 @@ function Remove-DattoBCDRModuleSettings {
 
         if(Test-Path $DattoBCDRConfigPath)  {
 
-            Remove-Item -Path $DattoBCDRConfigPath -Recurse -Force -WhatIf:$WhatIfPreference
+            if ($PSCmdlet.ShouldProcess($DattoBCDRConfigPath, 'Remove the Celerium.DattoBCDR configuration folder')) {
 
-            If ($AndVariables) {
-                Remove-DattoBCDRAPIKey
-                Remove-DattoBCDRBaseURI
-            }
+                try {
+                    Remove-Item -Path $DattoBCDRConfigPath -Recurse -Force -ErrorAction Stop
+                }
+                catch {
+                    Write-Error "The Celerium.DattoBCDR configuration folder could not be removed from [ $DattoBCDRConfigPath ]: $($_.Exception.Message)"
+                    return
+                }
 
-            if ($WhatIfPreference -eq $false) {
+                if ($AndVariables) {
+                    Remove-DattoBCDRAPIKey
+                    Remove-DattoBCDRBaseURI
+                }
 
                 if (!(Test-Path $DattoBCDRConfigPath)) {
                     Write-Output "The Celerium.DattoBCDR configuration folder has been removed successfully from [ $DattoBCDRConfigPath ]"
