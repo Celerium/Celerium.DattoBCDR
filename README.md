@@ -242,7 +242,7 @@ The module is built from the files in this repository with the scripts in the [b
 |New-Command.ps1     |(PowerShell 7+) Regenerates every public function, the manifest entries, & `docs/endpoints.csv` from the spec|
 |Get-DattoBCDRSpec.ps1       |(PowerShell 7+) Downloads the online spec (YAML) & saves it as `docs/DattoBCDR-<version>.json`               |
 |Compare-DattoBCDRSpec.ps1   |Compares the newest local spec in `docs` with the online spec & optionally updates it                         |
-|Invoke-ModuleBuild.ps1      |Builds the module & the spec into `build/Celerium.DattoBCDR/<version>`                                       |
+|Invoke-ModuleBuild.ps1      |Builds the module into `build/Celerium.DattoBCDR/<version>` (the manifest & a single `.psm1`, not committed) |
 |Invoke-PesterTests.ps1      |Runs the Pester tests against the source or built module                                                     |
 |Invoke-HelpContent.ps1      |Regenerates the GitHub pages documentation in `docs` with Microsoft.PowerShell.PlatyPS                       |
 |Publish-CeleriumModule.ps1  |Publishes the built module to the PowerShell Gallery                                                         |
