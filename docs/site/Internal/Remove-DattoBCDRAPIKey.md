@@ -21,7 +21,7 @@ Removes the API public & secret keys from the global variables
 ### Destroy (Default)
 
 ```
-Remove-DattoBCDRAPIKey [-WhatIf] [-Confirm]
+Remove-DattoBCDRAPIKey [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

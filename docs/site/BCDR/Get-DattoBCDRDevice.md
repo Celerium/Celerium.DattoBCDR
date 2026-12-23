@@ -22,13 +22,13 @@ Returns a list of your devices / Get device information by serial number
 
 ```
 Get-DattoBCDRDevice [-Page <long>] [-PerPage <long>] [-ShowChildResellerDevices <long>]
- [-ShowHiddenDevices <long>] [-AllResults] [-Raw]
+ [-ShowHiddenDevices <long>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-DattoBCDRDevice [-SerialNumber] <string> [-Raw]
+Get-DattoBCDRDevice [-SerialNumber] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

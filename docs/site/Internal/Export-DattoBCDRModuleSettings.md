@@ -22,6 +22,7 @@ Exports the DattoBCDR BaseURI, API, & JSON configuration information to file
 
 ```
 Export-DattoBCDRModuleSettings [[-DattoBCDRConfigPath] <string>] [[-DattoBCDRConfigFile] <string>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

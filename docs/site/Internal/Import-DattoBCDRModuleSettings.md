@@ -22,6 +22,7 @@ Imports the DattoBCDR BaseURI, API, & JSON configuration information to the curr
 
 ```
 Import-DattoBCDRModuleSettings [[-DattoBCDRConfigPath] <string>] [[-DattoBCDRConfigFile] <string>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,6 +22,7 @@ Get all direct-to-cloud assets for a specified client
 
 ```
 Get-DattoBCDRDTCClientAsset [-ClientId] <long> [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

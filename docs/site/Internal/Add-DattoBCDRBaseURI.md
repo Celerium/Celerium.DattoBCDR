@@ -21,13 +21,13 @@ Sets the base URI for the Datto BCDR API connection
 ### CustomUri (Default)
 
 ```
-Add-DattoBCDRBaseURI [[-BaseURI] <string>]
+Add-DattoBCDRBaseURI [[-BaseURI] <string>] [<CommonParameters>]
 ```
 
 ### DataCenter
 
 ```
-Add-DattoBCDRBaseURI -DataCenter <string>
+Add-DattoBCDRBaseURI -DataCenter <string> [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,7 +22,7 @@ Removes the stored DattoBCDR configuration folder
 
 ```
 Remove-DattoBCDRModuleSettings [[-DattoBCDRConfigPath] <string>] [-AndVariables] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

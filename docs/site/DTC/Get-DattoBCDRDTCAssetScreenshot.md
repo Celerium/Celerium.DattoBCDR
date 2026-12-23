@@ -22,6 +22,7 @@ Get the latest screenshot binary image data for a specific direct-to-cloud asset
 
 ```
 Get-DattoBCDRDTCAssetScreenshot [-ClientId] <long> [-AssetUuid] <string> [-OutFile <string>] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -22,6 +22,7 @@ Get shares for a given device
 
 ```
 Get-DattoBCDRShare [-SerialNumber] <string> [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

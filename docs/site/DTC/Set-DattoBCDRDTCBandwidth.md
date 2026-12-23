@@ -23,6 +23,7 @@ Update the bandwidth settings for a single direct-to-cloud agent
 ```
 Set-DattoBCDRDTCBandwidth [-AgentUuid] <string> [-MaximumBandwidthInBits <long>]
  [-MaximumThrottledBandwidthInBits <long>] [-PauseWhileMetered <bool>] [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

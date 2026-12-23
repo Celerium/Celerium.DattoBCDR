@@ -23,7 +23,7 @@ Gets a filtered list of activity logs ordered by date
 ```
 Get-DattoBCDRActivityLog [[-ClientName] <string>] [[-Page] <long>] [[-PerPage] <long>]
  [[-Since] <long>] [[-SinceUnits] <string>] [[-Target] <string[]>] [[-TargetType] <string>]
- [[-User] <string>] [-AllResults] [-Raw]
+ [[-User] <string>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

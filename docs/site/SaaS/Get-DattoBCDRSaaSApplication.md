@@ -22,6 +22,7 @@ Get SaaS Protection backup data for the given customer
 
 ```
 Get-DattoBCDRSaaSApplication [-SaasCustomerId] <long> [-DaysUntil <long>] [-Raw]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -21,7 +21,7 @@ Get alerts for a given device
 ### __AllParameterSets
 
 ```
-Get-DattoBCDRAlert [-SerialNumber] <string> [-Page <long>] [-AllResults] [-Raw]
+Get-DattoBCDRAlert [-SerialNumber] <string> [-Page <long>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

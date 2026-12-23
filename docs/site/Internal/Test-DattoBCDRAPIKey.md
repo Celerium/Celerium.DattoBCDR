@@ -21,7 +21,7 @@ Test the Datto BCDR API public & secret keys
 ### Test (Default)
 
 ```
-Test-DattoBCDRAPIKey [[-BaseUri] <string>]
+Test-DattoBCDRAPIKey [[-BaseUri] <string>] [<CommonParameters>]
 ```
 
 ## ALIASES

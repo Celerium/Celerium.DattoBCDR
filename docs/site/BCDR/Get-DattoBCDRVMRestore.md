@@ -22,7 +22,7 @@ Get device VM restores by serial number
 
 ```
 Get-DattoBCDRVMRestore [-SerialNumber] <string> [-Page <long>] [-PerPage <long>] [-AllResults]
- [-Raw]
+ [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

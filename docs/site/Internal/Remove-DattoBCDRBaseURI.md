@@ -21,7 +21,7 @@ Removes the Datto BCDR base URI global variable
 ### Destroy (Default)
 
 ```
-Remove-DattoBCDRBaseURI [-WhatIf] [-Confirm]
+Remove-DattoBCDRBaseURI [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

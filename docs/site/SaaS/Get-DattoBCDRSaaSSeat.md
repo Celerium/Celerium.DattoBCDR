@@ -21,7 +21,7 @@ Get SaaS Protection seats data for the given customer
 ### __AllParameterSets
 
 ```
-Get-DattoBCDRSaaSSeat [-SaasCustomerId] <long> [-SeatType <string[]>] [-Raw]
+Get-DattoBCDRSaaSSeat [-SaasCustomerId] <long> [-SeatType <string[]>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

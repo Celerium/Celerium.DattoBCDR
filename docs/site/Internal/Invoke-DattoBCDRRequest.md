@@ -23,7 +23,7 @@ Makes an API request to the Datto BCDR API
 ```
 Invoke-DattoBCDRRequest [[-Method] <string>] [-ResourceURI] <string> [[-UriFilter] <hashtable>]
  [[-MultiValueParameter] <string[]>] [[-Headers] <hashtable>] [[-Data] <Object>]
- [[-OutFile] <string>] [-AllResults] [-Raw]
+ [[-OutFile] <string>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

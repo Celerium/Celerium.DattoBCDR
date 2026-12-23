@@ -22,7 +22,7 @@ Get the latest screenshot binary image data for a specific volume on a device
 
 ```
 Get-DattoBCDRAssetScreenshot [-SerialNumber] <string> [-VolumeName] <string> [-OutFile <string>]
- [-Raw]
+ [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

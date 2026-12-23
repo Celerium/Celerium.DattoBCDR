@@ -21,7 +21,7 @@ Get RMM templates
 ### __AllParameterSets
 
 ```
-Get-DattoBCDRDTCRMMTemplate [[-ClientId] <string>] [-Raw]
+Get-DattoBCDRDTCRMMTemplate [[-ClientId] <string>] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

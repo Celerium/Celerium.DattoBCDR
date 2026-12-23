@@ -22,12 +22,13 @@ Get details for direct-to-cloud assets / Get further details for a specific dire
 
 ```
 Get-DattoBCDRDTCAsset [-ClientId <long>] [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-DattoBCDRDTCAsset [-ClientId] <long> [-AssetUuid] <string> [-Raw]
+Get-DattoBCDRDTCAsset [-ClientId] <long> [-AssetUuid] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

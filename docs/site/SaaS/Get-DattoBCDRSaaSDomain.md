@@ -21,7 +21,7 @@ Get SaaS Protection data about what domains are being protected
 ### __AllParameterSets
 
 ```
-Get-DattoBCDRSaaSDomain [-Raw]
+Get-DattoBCDRSaaSDomain [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

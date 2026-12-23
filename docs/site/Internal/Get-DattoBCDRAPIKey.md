@@ -21,7 +21,7 @@ Gets the Datto BCDR API public & secret keys
 ### Index (Default)
 
 ```
-Get-DattoBCDRAPIKey [-AsPlainText]
+Get-DattoBCDRAPIKey [-AsPlainText] [<CommonParameters>]
 ```
 
 ## ALIASES

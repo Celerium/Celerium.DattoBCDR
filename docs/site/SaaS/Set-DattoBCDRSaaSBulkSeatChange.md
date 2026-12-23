@@ -23,6 +23,7 @@ Bulk seats assignment
 ```
 Set-DattoBCDRSaaSBulkSeatChange [-SaasCustomerId] <long> [-ExternalSubscriptionId] <string>
  -ActionType <string> -Ids <string[]> -SeatType <string> [-Raw] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

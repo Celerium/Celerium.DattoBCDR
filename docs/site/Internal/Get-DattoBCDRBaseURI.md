@@ -21,7 +21,7 @@ Shows the Datto BCDR base URI
 ### Index (Default)
 
 ```
-Get-DattoBCDRBaseURI [-AndApiUri]
+Get-DattoBCDRBaseURI [-AndApiUri] [<CommonParameters>]
 ```
 
 ## ALIASES

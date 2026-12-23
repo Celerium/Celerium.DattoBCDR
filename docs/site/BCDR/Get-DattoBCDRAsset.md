@@ -22,12 +22,13 @@ Get assets (agents and shares) for a given device / Get an asset(s)(agent or sha
 
 ```
 Get-DattoBCDRAsset [-SerialNumber] <string> [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw]
+ [<CommonParameters>]
 ```
 
 ### ById
 
 ```
-Get-DattoBCDRAsset [-SerialNumber] <string> [-VolumeName] <string> [-Raw]
+Get-DattoBCDRAsset [-SerialNumber] <string> [-VolumeName] <string> [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

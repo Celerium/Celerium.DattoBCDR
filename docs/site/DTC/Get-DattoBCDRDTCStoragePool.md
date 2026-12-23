@@ -21,7 +21,7 @@ Get storage pool usage by pool name
 ### __AllParameterSets
 
 ```
-Get-DattoBCDRDTCStoragePool [-Raw]
+Get-DattoBCDRDTCStoragePool [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES

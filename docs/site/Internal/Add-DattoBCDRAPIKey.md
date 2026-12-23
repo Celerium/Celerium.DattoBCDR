@@ -21,13 +21,14 @@ Sets the API public & secret keys used to authenticate all API calls
 ### AsPlainText (Default)
 
 ```
-Add-DattoBCDRAPIKey [-ApiKeyPublic] <string> [[-ApiKeySecret] <string>]
+Add-DattoBCDRAPIKey [-ApiKeyPublic] <string> [[-ApiKeySecret] <string>] [<CommonParameters>]
 ```
 
 ### AsSecureString
 
 ```
 Add-DattoBCDRAPIKey [-ApiKeyPublic] <string> -ApiKeySecretSecureString <securestring>
+ [<CommonParameters>]
 ```
 
 ## ALIASES

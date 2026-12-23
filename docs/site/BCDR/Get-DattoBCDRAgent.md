@@ -21,13 +21,13 @@ Returns a list of your clients (organizations) and their respective agents / Get
 ### List (Default)
 
 ```
-Get-DattoBCDRAgent [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw]
+Get-DattoBCDRAgent [-Page <long>] [-PerPage <long>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ### BySerialNumber
 
 ```
-Get-DattoBCDRAgent [-SerialNumber] <string> [-Page <long>] [-AllResults] [-Raw]
+Get-DattoBCDRAgent [-SerialNumber] <string> [-Page <long>] [-AllResults] [-Raw] [<CommonParameters>]
 ```
 
 ## ALIASES
